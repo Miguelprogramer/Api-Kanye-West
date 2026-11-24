@@ -1,4 +1,0 @@
-<resources>
-    <!-- Sony (abre o app ao plugar a câmera) -->
-    <usb-device vendor-id="1356" />
-</resources>
