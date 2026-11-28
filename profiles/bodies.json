@@ -1,0 +1,302 @@
+{
+  "kind": "bodies",
+  "version": 1,
+  "items": [
+    {
+      "id": "sony-a7iv", "kind": "body", "cameraType": "digital", "brand": "Sony", "name": "Sony α7 IV",
+      "sensor": { "format": "Full-frame", "widthMm": 35.9, "heightMm": 23.9 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 51200], "baseIso": 100,
+      "noise": { "amount": 0.006, "chroma": 0.35 },
+      "color": {
+        "wbGain": [0.99, 1.0, 1.01],
+        "matrix": [1.03, -0.02, -0.01, -0.01, 1.02, -0.01, 0.0, -0.03, 1.03],
+        "curves": { "master": [[0,0],[0.25,0.235],[0.5,0.5],[0.75,0.765],[1,1]], "g": [[0,0],[0.5,0.505],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.03, "highlights": 0.97 },
+        "splitTone": { "shadows": [0, 0.003, 0.002], "highlights": [0.002, 0.003, -0.003] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3, "notes": "Ciência de cor Sony: neutra, leve tendência verde/amarela nos meios-tons." }
+    },
+    {
+      "id": "sony-a7rv", "kind": "body", "cameraType": "digital", "brand": "Sony", "name": "Sony α7R V",
+      "sensor": { "format": "Full-frame", "widthMm": 35.7, "heightMm": 23.8 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 32000], "baseIso": 100,
+      "noise": { "amount": 0.008, "chroma": 0.4 },
+      "color": {
+        "matrix": [1.04, -0.03, -0.01, -0.01, 1.02, -0.01, 0.0, -0.03, 1.03],
+        "curves": { "master": [[0,0],[0.25,0.23],[0.5,0.5],[0.75,0.77],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.04, "highlights": 0.97 },
+        "splitTone": { "shadows": [0, 0.002, 0.003], "highlights": [0.002, 0.002, -0.002] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "sony-a7siii", "kind": "body", "cameraType": "digital", "brand": "Sony", "name": "Sony α7S III",
+      "sensor": { "format": "Full-frame", "widthMm": 35.6, "heightMm": 23.8 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [80, 102400], "baseIso": 80,
+      "noise": { "amount": 0.0035, "chroma": 0.3 },
+      "color": {
+        "curves": { "master": [[0,0.005],[0.25,0.24],[0.5,0.5],[0.75,0.76],[1,0.995]] },
+        "saturation": { "shadows": 0.98, "midtones": 1.0, "highlights": 0.95 },
+        "splitTone": { "shadows": [0, 0.004, 0.002], "highlights": [0.0, 0.002, 0.0] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "sony-a7cii", "kind": "body", "cameraType": "digital", "brand": "Sony", "name": "Sony α7C II",
+      "sensor": { "format": "Full-frame", "widthMm": 35.9, "heightMm": 23.9 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 51200], "baseIso": 100,
+      "noise": { "amount": 0.006, "chroma": 0.35 },
+      "color": {
+        "matrix": [1.03, -0.02, -0.01, -0.01, 1.02, -0.01, 0.0, -0.03, 1.03],
+        "curves": { "master": [[0,0],[0.25,0.235],[0.5,0.5],[0.75,0.765],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.03, "highlights": 0.97 }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "sony-a6400", "kind": "body", "cameraType": "digital", "brand": "Sony", "name": "Sony α6400 (APS-C)",
+      "sensor": { "format": "APS-C", "widthMm": 23.5, "heightMm": 15.6 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 32000], "baseIso": 100,
+      "noise": { "amount": 0.009, "chroma": 0.45 },
+      "color": {
+        "wbGain": [0.99, 1.0, 1.0],
+        "matrix": [1.04, -0.03, -0.01, -0.02, 1.03, -0.01, 0.0, -0.04, 1.04],
+        "curves": { "master": [[0,0],[0.25,0.228],[0.5,0.5],[0.75,0.772],[1,1]], "g": [[0,0],[0.5,0.508],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.05, "highlights": 0.96 },
+        "splitTone": { "shadows": [0, 0.004, 0.0], "highlights": [0.003, 0.004, -0.004] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25, "notes": "Gerações APS-C anteriores da Sony tendem a um verde-amarelado mais perceptível." }
+    },
+    {
+      "id": "sony-fx3", "kind": "body", "cameraType": "digital", "brand": "Sony", "name": "Sony FX3 (S-Cinetone)",
+      "sensor": { "format": "Full-frame", "widthMm": 35.6, "heightMm": 23.8 }, "aspect": 1.7778, "lensFormat": "135",
+      "isoRange": [80, 102400], "baseIso": 800,
+      "noise": { "amount": 0.0035, "chroma": 0.3 },
+      "color": {
+        "matrix": [1.02, -0.01, -0.01, -0.01, 1.01, 0.0, 0.0, -0.02, 1.02],
+        "curves": { "master": [[0,0.01],[0.2,0.19],[0.5,0.5],[0.8,0.79],[1,0.97]] },
+        "saturation": { "shadows": 0.95, "midtones": 0.98, "highlights": 0.85 },
+        "splitTone": { "shadows": [0, 0.002, 0.004], "highlights": [0.006, 0.003, -0.004] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25, "notes": "S-Cinetone: contraste suave, saturação baixa nas altas luzes, pele quente." }
+    },
+    {
+      "id": "sony-fx30", "kind": "body", "cameraType": "digital", "brand": "Sony", "name": "Sony FX30 (APS-C, S-Cinetone)",
+      "sensor": { "format": "APS-C", "widthMm": 23.3, "heightMm": 15.5 }, "aspect": 1.7778, "lensFormat": "135",
+      "isoRange": [100, 102400], "baseIso": 800,
+      "noise": { "amount": 0.006, "chroma": 0.4 },
+      "color": {
+        "curves": { "master": [[0,0.01],[0.2,0.19],[0.5,0.5],[0.8,0.79],[1,0.97]] },
+        "saturation": { "shadows": 0.95, "midtones": 0.98, "highlights": 0.85 },
+        "splitTone": { "shadows": [0, 0.002, 0.004], "highlights": [0.006, 0.003, -0.004] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "canon-r5", "kind": "body", "cameraType": "digital", "brand": "Canon", "name": "Canon EOS R5",
+      "sensor": { "format": "Full-frame", "widthMm": 36.0, "heightMm": 24.0 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 51200], "baseIso": 100,
+      "noise": { "amount": 0.007, "chroma": 0.4 },
+      "color": {
+        "wbGain": [1.015, 1.0, 0.985],
+        "matrix": [1.05, -0.04, -0.01, -0.02, 1.03, -0.01, 0.0, -0.04, 1.04],
+        "curves": { "master": [[0,0],[0.25,0.235],[0.5,0.505],[0.75,0.77],[1,1]], "r": [[0,0],[0.5,0.51],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.05, "highlights": 0.98 },
+        "splitTone": { "shadows": [0.003, 0, 0.002], "highlights": [0.006, 0.002, -0.002] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3, "notes": "Ciência de cor Canon: quente, tons de pele levemente rosados." }
+    },
+    {
+      "id": "canon-r6ii", "kind": "body", "cameraType": "digital", "brand": "Canon", "name": "Canon EOS R6 Mark II",
+      "sensor": { "format": "Full-frame", "widthMm": 35.9, "heightMm": 23.9 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 102400], "baseIso": 100,
+      "noise": { "amount": 0.005, "chroma": 0.35 },
+      "color": {
+        "wbGain": [1.015, 1.0, 0.985],
+        "matrix": [1.05, -0.04, -0.01, -0.02, 1.03, -0.01, 0.0, -0.04, 1.04],
+        "curves": { "master": [[0,0],[0.25,0.235],[0.5,0.505],[0.75,0.77],[1,1]], "r": [[0,0],[0.5,0.51],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.05, "highlights": 0.98 },
+        "splitTone": { "shadows": [0.003, 0, 0.002], "highlights": [0.006, 0.002, -0.002] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "canon-5div", "kind": "body", "cameraType": "digital", "brand": "Canon", "name": "Canon EOS 5D Mark IV",
+      "sensor": { "format": "Full-frame", "widthMm": 36.0, "heightMm": 24.0 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 32000], "baseIso": 100,
+      "noise": { "amount": 0.008, "chroma": 0.45 },
+      "color": {
+        "wbGain": [1.02, 1.0, 0.98],
+        "matrix": [1.06, -0.05, -0.01, -0.02, 1.04, -0.02, 0.0, -0.05, 1.05],
+        "curves": { "master": [[0,0],[0.25,0.232],[0.5,0.505],[0.75,0.772],[1,1]], "r": [[0,0],[0.5,0.515],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.06, "highlights": 0.97 },
+        "splitTone": { "shadows": [0.004, 0, 0.002], "highlights": [0.007, 0.003, -0.003] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "nikon-z8", "kind": "body", "cameraType": "digital", "brand": "Nikon", "name": "Nikon Z8",
+      "sensor": { "format": "Full-frame", "widthMm": 35.9, "heightMm": 23.9 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [64, 25600], "baseIso": 64,
+      "noise": { "amount": 0.006, "chroma": 0.35 },
+      "color": {
+        "wbGain": [1.0, 1.0, 0.99],
+        "matrix": [1.04, -0.03, -0.01, -0.01, 1.02, -0.01, 0.0, -0.03, 1.03],
+        "curves": { "master": [[0,0],[0.25,0.225],[0.5,0.5],[0.75,0.778],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.04, "highlights": 0.98 },
+        "splitTone": { "shadows": [0.0, 0.002, 0.0], "highlights": [0.004, 0.004, -0.004] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3, "notes": "Ciência de cor Nikon: contraste um pouco maior, leve tendência amarela." }
+    },
+    {
+      "id": "nikon-z6iii", "kind": "body", "cameraType": "digital", "brand": "Nikon", "name": "Nikon Z6 III",
+      "sensor": { "format": "Full-frame", "widthMm": 35.9, "heightMm": 23.9 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [100, 64000], "baseIso": 100,
+      "noise": { "amount": 0.006, "chroma": 0.35 },
+      "color": {
+        "matrix": [1.04, -0.03, -0.01, -0.01, 1.02, -0.01, 0.0, -0.03, 1.03],
+        "curves": { "master": [[0,0],[0.25,0.225],[0.5,0.5],[0.75,0.778],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.04, "highlights": 0.98 },
+        "splitTone": { "shadows": [0.0, 0.002, 0.0], "highlights": [0.004, 0.004, -0.004] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "nikon-d850", "kind": "body", "cameraType": "digital", "brand": "Nikon", "name": "Nikon D850",
+      "sensor": { "format": "Full-frame", "widthMm": 35.9, "heightMm": 23.9 }, "aspect": 1.5, "lensFormat": "135",
+      "isoRange": [64, 25600], "baseIso": 64,
+      "noise": { "amount": 0.007, "chroma": 0.4 },
+      "color": {
+        "wbGain": [1.0, 1.0, 0.985],
+        "matrix": [1.05, -0.04, -0.01, -0.01, 1.03, -0.02, 0.0, -0.04, 1.04],
+        "curves": { "master": [[0,0],[0.25,0.222],[0.5,0.5],[0.75,0.78],[1,1]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.05, "highlights": 0.97 },
+        "splitTone": { "shadows": [0.0, 0.003, 0.0], "highlights": [0.005, 0.005, -0.005] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+
+    { "id": "leica-m6", "kind": "body", "cameraType": "film", "brand": "Leica", "name": "Leica M6",
+      "sensor": { "format": "35mm (135)", "widthMm": 36, "heightMm": 24 }, "aspect": 1.5, "lensFormat": "135",
+      "calibration": { "method": "geometry-only", "confidence": 0.9, "notes": "Corpos de película não alteram a cor; definem formato e proporção." } },
+    { "id": "nikon-f3", "kind": "body", "cameraType": "film", "brand": "Nikon", "name": "Nikon F3",
+      "sensor": { "format": "35mm (135)", "widthMm": 36, "heightMm": 24 }, "aspect": 1.5, "lensFormat": "135",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "canon-ae1p", "kind": "body", "cameraType": "film", "brand": "Canon", "name": "Canon AE-1 Program",
+      "sensor": { "format": "35mm (135)", "widthMm": 36, "heightMm": 24 }, "aspect": 1.5, "lensFormat": "135",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "pentax-k1000", "kind": "body", "cameraType": "film", "brand": "Pentax", "name": "Pentax K1000",
+      "sensor": { "format": "35mm (135)", "widthMm": 36, "heightMm": 24 }, "aspect": 1.5, "lensFormat": "135",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "olympus-om1", "kind": "body", "cameraType": "film", "brand": "Olympus", "name": "Olympus OM-1",
+      "sensor": { "format": "35mm (135)", "widthMm": 36, "heightMm": 24 }, "aspect": 1.5, "lensFormat": "135",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "contax-t2", "kind": "body", "cameraType": "film", "brand": "Contax", "name": "Contax T2 (lente fixa)",
+      "sensor": { "format": "35mm (135)", "widthMm": 36, "heightMm": 24 }, "aspect": 1.5, "lensFormat": "fixed", "fixedLens": "contax-sonnar-38",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "hasselblad-500cm", "kind": "body", "cameraType": "film", "brand": "Hasselblad", "name": "Hasselblad 500C/M (6×6)",
+      "sensor": { "format": "120 — 6×6", "widthMm": 56, "heightMm": 56 }, "aspect": 1.0, "lensFormat": "120",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "mamiya-rz67", "kind": "body", "cameraType": "film", "brand": "Mamiya", "name": "Mamiya RZ67 (6×7)",
+      "sensor": { "format": "120 — 6×7", "widthMm": 69.5, "heightMm": 56 }, "aspect": 1.241, "lensFormat": "120",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "pentax-67", "kind": "body", "cameraType": "film", "brand": "Pentax", "name": "Pentax 67",
+      "sensor": { "format": "120 — 6×7", "widthMm": 70, "heightMm": 55 }, "aspect": 1.273, "lensFormat": "120",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+
+    {
+      "id": "arri-alexa-35", "kind": "body", "cameraType": "cinema", "sensorType": "digital", "brand": "ARRI", "name": "ARRI ALEXA 35",
+      "sensor": { "format": "Super 35 (4.6K)", "widthMm": 27.99, "heightMm": 19.22 }, "aspect": 1.85, "lensFormat": "cine",
+      "isoRange": [160, 6400], "baseIso": 800,
+      "noise": { "amount": 0.003, "chroma": 0.15 },
+      "color": {
+        "matrix": [1.02, -0.015, -0.005, -0.01, 1.015, -0.005, 0.0, -0.02, 1.02],
+        "curves": { "master": [[0,0.012],[0.15,0.13],[0.5,0.5],[0.8,0.8],[0.92,0.9],[1,0.96]] },
+        "saturation": { "shadows": 0.94, "midtones": 1.0, "highlights": 0.8 },
+        "splitTone": { "shadows": [0, 0.002, 0.004], "highlights": [0.006, 0.003, -0.002] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3, "notes": "LogC4 → Rec.709 aproximado: transição suave das altas luzes, saturação contida." }
+    },
+    {
+      "id": "arri-alexa-mini-lf", "kind": "body", "cameraType": "cinema", "sensorType": "digital", "brand": "ARRI", "name": "ARRI ALEXA Mini LF",
+      "sensor": { "format": "Large Format", "widthMm": 36.7, "heightMm": 25.54 }, "aspect": 1.85, "lensFormat": "cine",
+      "isoRange": [160, 3200], "baseIso": 800,
+      "noise": { "amount": 0.0035, "chroma": 0.15 },
+      "color": {
+        "matrix": [1.02, -0.015, -0.005, -0.01, 1.015, -0.005, 0.0, -0.02, 1.02],
+        "curves": { "master": [[0,0.012],[0.15,0.13],[0.5,0.5],[0.8,0.8],[0.92,0.9],[1,0.96]] },
+        "saturation": { "shadows": 0.94, "midtones": 1.0, "highlights": 0.8 },
+        "splitTone": { "shadows": [0, 0.002, 0.004], "highlights": [0.006, 0.003, -0.002] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "red-v-raptor", "kind": "body", "cameraType": "cinema", "sensorType": "digital", "brand": "RED", "name": "RED V-RAPTOR 8K VV",
+      "sensor": { "format": "Vista Vision", "widthMm": 40.96, "heightMm": 21.6 }, "aspect": 2.39, "lensFormat": "cine",
+      "isoRange": [250, 12800], "baseIso": 800,
+      "noise": { "amount": 0.004, "chroma": 0.25 },
+      "color": {
+        "matrix": [1.05, -0.04, -0.01, -0.02, 1.04, -0.02, -0.01, -0.04, 1.05],
+        "curves": { "master": [[0,0.005],[0.2,0.18],[0.5,0.5],[0.8,0.81],[1,0.98]] },
+        "saturation": { "shadows": 1.0, "midtones": 1.06, "highlights": 0.9 },
+        "splitTone": { "shadows": [0, 0.002, 0.005], "highlights": [0.005, 0.003, -0.003] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25, "notes": "IPP2 Medium Contrast / Soft Rolloff aproximado." }
+    },
+    {
+      "id": "sony-venice-2", "kind": "body", "cameraType": "cinema", "sensorType": "digital", "brand": "Sony", "name": "Sony VENICE 2",
+      "sensor": { "format": "Full-frame 8.6K", "widthMm": 36.2, "heightMm": 24.1 }, "aspect": 1.85, "lensFormat": "cine",
+      "isoRange": [800, 3200], "baseIso": 800,
+      "noise": { "amount": 0.0035, "chroma": 0.2 },
+      "color": {
+        "curves": { "master": [[0,0.01],[0.18,0.165],[0.5,0.5],[0.82,0.81],[1,0.965]] },
+        "saturation": { "shadows": 0.96, "midtones": 1.02, "highlights": 0.85 },
+        "splitTone": { "shadows": [0, 0.001, 0.003], "highlights": [0.004, 0.003, -0.002] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "bmd-ursa-12k", "kind": "body", "cameraType": "cinema", "sensorType": "digital", "brand": "Blackmagic", "name": "Blackmagic URSA Mini Pro 12K",
+      "sensor": { "format": "Super 35", "widthMm": 27.03, "heightMm": 14.25 }, "aspect": 1.7778, "lensFormat": "cine",
+      "isoRange": [125, 3200], "baseIso": 800,
+      "noise": { "amount": 0.006, "chroma": 0.35 },
+      "color": {
+        "matrix": [1.03, -0.02, -0.01, -0.01, 1.02, -0.01, 0.0, -0.02, 1.02],
+        "curves": { "master": [[0,0.008],[0.2,0.185],[0.5,0.5],[0.8,0.8],[1,0.975]] },
+        "saturation": { "shadows": 0.97, "midtones": 1.02, "highlights": 0.88 }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.2 }
+    },
+    {
+      "id": "canon-c300iii", "kind": "body", "cameraType": "cinema", "sensorType": "digital", "brand": "Canon", "name": "Canon EOS C300 Mark III",
+      "sensor": { "format": "Super 35 DGO", "widthMm": 26.2, "heightMm": 13.8 }, "aspect": 1.7778, "lensFormat": "cine",
+      "isoRange": [100, 25600], "baseIso": 800,
+      "noise": { "amount": 0.0035, "chroma": 0.2 },
+      "color": {
+        "wbGain": [1.01, 1.0, 0.99],
+        "curves": { "master": [[0,0.008],[0.2,0.185],[0.5,0.505],[0.8,0.8],[1,0.97]] },
+        "saturation": { "shadows": 0.97, "midtones": 1.03, "highlights": 0.88 },
+        "splitTone": { "shadows": [0.002, 0, 0.002], "highlights": [0.006, 0.002, -0.002] }
+      },
+      "calibration": { "method": "manual-estimate", "confidence": 0.2 }
+    },
+    { "id": "arricam-lt", "kind": "body", "cameraType": "cinema", "sensorType": "film", "brand": "ARRI", "name": "ARRICAM LT (35mm 4-perf)",
+      "sensor": { "format": "Super 35 — 4 perf", "widthMm": 24.89, "heightMm": 18.66 }, "aspect": 1.85, "lensFormat": "cine",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "panaflex-xl2", "kind": "body", "cameraType": "cinema", "sensorType": "film", "brand": "Panavision", "name": "Panaflex Millennium XL2",
+      "sensor": { "format": "35mm — 4 perf", "widthMm": 24.89, "heightMm": 18.66 }, "aspect": 2.39, "lensFormat": "cine",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "arriflex-416", "kind": "body", "cameraType": "cinema", "sensorType": "film", "brand": "ARRI", "name": "ARRIFLEX 416 (Super 16)",
+      "sensor": { "format": "Super 16", "widthMm": 12.52, "heightMm": 7.41 }, "aspect": 1.6667, "lensFormat": "cine",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "aaton-xtr", "kind": "body", "cameraType": "cinema", "sensorType": "film", "brand": "Aaton", "name": "Aaton XTR Prod (Super 16)",
+      "sensor": { "format": "Super 16", "widthMm": 12.52, "heightMm": 7.41 }, "aspect": 1.6667, "lensFormat": "cine",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "panaflex-65", "kind": "body", "cameraType": "cinema", "sensorType": "film", "brand": "Panavision", "name": "Panaflex System 65 (65mm 5-perf)",
+      "sensor": { "format": "65mm — 5 perf", "widthMm": 52.48, "heightMm": 23.01 }, "aspect": 2.2, "lensFormat": "cine",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } },
+    { "id": "imax-msm", "kind": "body", "cameraType": "cinema", "sensorType": "film", "brand": "IMAX", "name": "IMAX MSM 9802 (15/70)",
+      "sensor": { "format": "65mm — 15 perf", "widthMm": 70.41, "heightMm": 52.63 }, "aspect": 1.43, "lensFormat": "cine",
+      "calibration": { "method": "geometry-only", "confidence": 0.9 } }
+  ]
+}

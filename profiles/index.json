@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "bodies": "bodies.json",
+  "lenses": "lenses.json",
+  "films": [
+    "films/kodak-portra-400.json",
+    "films/kodak-portra-160.json",
+    "films/kodak-ektar-100.json",
+    "films/kodak-gold-200.json",
+    "films/kodak-ultramax-400.json",
+    "films/kodak-ektachrome-e100.json",
+    "films/fuji-velvia-50.json",
+    "films/fuji-provia-100f.json",
+    "films/fuji-superia-400.json",
+    "films/fuji-pro-400h.json",
+    "films/cinestill-800t.json",
+    "films/kodak-tri-x-400.json",
+    "films/ilford-hp5-plus.json",
+    "films/ilford-delta-3200.json",
+    "films/kodak-vision3-500t.json",
+    "films/kodak-vision3-250d.json",
+    "films/kodak-vision3-200t.json",
+    "films/kodak-vision3-50d.json",
+    "films/fuji-eterna-250d.json",
+    "films/kodak-double-x-5222.json"
+  ]
+}

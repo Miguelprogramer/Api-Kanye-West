@@ -1,0 +1,98 @@
+{
+  "kind": "film",
+  "id": "kodak-vision3-50d",
+  "brand": "Kodak",
+  "name": "Vision3 50D 5203 (+ 2383)",
+  "format": "cinema",
+  "type": "cinema-negative",
+  "iso": 50,
+  "color": {
+    "matrix": [
+      1.07,
+      -0.05,
+      -0.02,
+      -0.03,
+      1.06,
+      -0.03,
+      -0.02,
+      -0.05,
+      1.07
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.015
+        ],
+        [
+          0.18,
+          0.135
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.8,
+          0.845
+        ],
+        [
+          1,
+          0.97
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.98,
+      "midtones": 1.08,
+      "highlights": 0.92
+    },
+    "splitTone": {
+      "shadows": [
+        -0.005,
+        0.004,
+        0.008
+      ],
+      "highlights": [
+        0.012,
+        0.007,
+        -0.006
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.7,
+    "roughness": 0.4,
+    "chroma": 0.2
+  },
+  "halation": {
+    "strength": 0.03,
+    "radiusMm": 0.18,
+    "threshold": 0.88,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "O negativo cine mais fino da Kodak."
+  }
+}

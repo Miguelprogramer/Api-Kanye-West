@@ -1,0 +1,19 @@
+{
+  "name": "camera-film-simulator",
+  "version": "1.0.0",
+  "description": "PWA mobile-first que simula câmeras, lentes e filmes no navegador (WebGL), com módulo de extração de perfis.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "extract": "node tools/extract-profile.mjs",
+    "validate": "node tools/validate-profiles.mjs"
+  },
+  "optionalDependencies": {
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

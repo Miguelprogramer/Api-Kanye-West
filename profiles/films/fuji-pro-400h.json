@@ -1,0 +1,126 @@
+{
+  "kind": "film",
+  "id": "fuji-pro-400h",
+  "brand": "Fujifilm",
+  "name": "Pro 400H",
+  "format": "photo",
+  "type": "color-negative",
+  "iso": 400,
+  "color": {
+    "matrix": [
+      1.02,
+      -0.01,
+      -0.01,
+      -0.02,
+      1.03,
+      -0.01,
+      -0.01,
+      -0.02,
+      1.03
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.05
+        ],
+        [
+          0.25,
+          0.265
+        ],
+        [
+          0.5,
+          0.52
+        ],
+        [
+          0.75,
+          0.78
+        ],
+        [
+          1,
+          0.955
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.495
+        ],
+        [
+          1,
+          0.99
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0.01
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.02
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          1,
+          0.99
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.85,
+      "midtones": 0.9,
+      "highlights": 0.8
+    },
+    "splitTone": {
+      "shadows": [
+        -0.004,
+        0.008,
+        0.01
+      ],
+      "highlights": [
+        0,
+        0.006,
+        0.004
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.85,
+    "roughness": 0.45,
+    "chroma": 0.25
+  },
+  "halation": {
+    "strength": 0.05,
+    "radiusMm": 0.22,
+    "threshold": 0.84,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Pastel, verdes menta, sombras abertas (filme descontinuado)."
+  }
+}

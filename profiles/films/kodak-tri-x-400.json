@@ -1,0 +1,62 @@
+{
+  "kind": "film",
+  "id": "kodak-tri-x-400",
+  "brand": "Kodak",
+  "name": "Tri-X 400",
+  "format": "photo",
+  "type": "bw",
+  "iso": 400,
+  "color": {
+    "monochrome": true,
+    "bwMix": [
+      0.34,
+      0.5,
+      0.16
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.02
+        ],
+        [
+          0.2,
+          0.14
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.8,
+          0.86
+        ],
+        [
+          1,
+          0.99
+        ]
+      ]
+    }
+  },
+  "grain": {
+    "factor": 1.25,
+    "roughness": 0.75,
+    "chroma": 0
+  },
+  "halation": {
+    "strength": 0.03,
+    "radiusMm": 0.2,
+    "threshold": 0.88,
+    "tint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "P&B clássico, contrastado, grão marcante."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "film",
+  "id": "ilford-hp5-plus",
+  "brand": "Ilford",
+  "name": "HP5 Plus 400",
+  "format": "photo",
+  "type": "bw",
+  "iso": 400,
+  "color": {
+    "monochrome": true,
+    "bwMix": [
+      0.3,
+      0.55,
+      0.15
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.03
+        ],
+        [
+          0.25,
+          0.22
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.75,
+          0.79
+        ],
+        [
+          1,
+          0.98
+        ]
+      ]
+    }
+  },
+  "grain": {
+    "factor": 1.1,
+    "roughness": 0.65,
+    "chroma": 0
+  },
+  "halation": {
+    "strength": 0.03,
+    "radiusMm": 0.2,
+    "threshold": 0.88,
+    "tint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "P&B de contraste médio, grande latitude."
+  }
+}

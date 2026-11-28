@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="description" content="Simulador de câmeras, lentes e filmes no navegador do celular.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FilmSim</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Film<span>Sim</span></h1>
+    <span id="engine" class="engine-badge" title="Motor de renderização"></span>
+    <button id="btn-calibrate" class="icon-btn" type="button" aria-label="Calibrar perfil a partir de imagens" title="Calibrar perfil">🎯</button>
+    <button id="btn-about" class="icon-btn" type="button" aria-label="Sobre a simulação" title="Sobre">ⓘ</button>
+  </header>
+
+  <div id="disclaimer" class="disclaimer" role="note">
+    <span>Simulação calibrada a partir de amostras — pode não ser idêntica ao equipamento ou filme original.</span>
+    <button id="disclaimer-close" class="icon-btn small" type="button" aria-label="Fechar aviso">✕</button>
+  </div>
+
+  <main class="stage">
+    <div id="viewport" class="viewport">
+      <canvas id="preview" class="preview" aria-label="Pré-visualização simulada"></canvas>
+      <img id="original" class="original" alt="Foto original">
+      <div id="focus" class="focus-ring" hidden></div>
+      <span class="badge-original">ORIGINAL</span>
+      <div class="empty-state">
+        <p>Tire uma foto ou escolha uma imagem para simular.</p>
+        <button id="empty-live" class="btn primary big" type="button">📷 Câmera ao vivo</button>
+        <button id="empty-native" class="btn big" type="button">📱 App de câmera</button>
+        <button id="empty-gallery" class="btn big" type="button">🖼️ Galeria</button>
+      </div>
+      <button id="btn-flip" class="icon-btn floating left" type="button" aria-label="Trocar câmera" hidden>🔄</button>
+      <button id="btn-close-live" class="icon-btn floating right" type="button" aria-label="Fechar câmera" hidden>✕</button>
+      <video id="video" playsinline muted hidden></video>
+    </div>
+    <div id="infobar" class="infobar"></div>
+  </main>
+
+  <section class="sheet" aria-label="Seleção de equipamento">
+    <nav id="tabs" class="tabs" role="tablist"></nav>
+    <div id="panel" class="panel" role="tabpanel"></div>
+  </section>
+
+  <footer class="actions">
+    <button id="btn-gallery" class="action" type="button" aria-label="Abrir galeria"><span>🖼️</span><small>Galeria</small></button>
+    <button id="shutter" class="shutter" type="button" aria-label="Câmera / disparar"><span></span></button>
+    <button id="btn-save" class="action" type="button" aria-label="Salvar ou compartilhar" disabled><span>⬇️</span><small>Salvar</small></button>
+  </footer>
+
+  <input id="file-gallery" type="file" accept="image/*" hidden>
+  <input id="file-camera" type="file" accept="image/*" capture="environment" hidden>
+
+  <section id="calibrate" class="screen" hidden aria-label="Calibrar perfil"></section>
+
+  <dialog id="about" class="about">
+    <h2>Sobre a simulação</h2>
+    <p>O FilmSim aplica transformações reais na imagem, no próprio aparelho (WebGL): curvas de cor por canal, saturação e dominantes por faixa de luminosidade, matriz de cor, granulação ligada ao ISO, vinheta, distorção geométrica, aberração cromática, desfoque de lente e halation.</p>
+    <p><strong>Fidelidade:</strong> cada perfil indica como foi calibrado. Os perfis iniciais são <em>estimativas manuais</em> baseadas nas características publicadas de cada filme/lente/câmera. Perfis extraídos de imagens de referência (botão 🎯) são calibrados a partir dessas amostras. Em ambos os casos o resultado é uma aproximação e pode não ser idêntico ao original.</p>
+    <p><strong>Limitações:</strong> o desfoque não usa mapa de profundidade; uma foto de celular já processada (HDR, nitidez) não contém as informações de um RAW; a latitude real do filme não pode ser recuperada de altas luzes estouradas.</p>
+    <p class="muted">Gestos: toque na foto = ponto de foco · segure = ver original.</p>
+    <button id="about-close" class="btn primary" type="button">Entendi</button>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "kind": "film",
+  "id": "kodak-double-x-5222",
+  "brand": "Kodak",
+  "name": "Eastman Double-X 5222",
+  "format": "cinema",
+  "type": "bw",
+  "iso": 250,
+  "color": {
+    "monochrome": true,
+    "bwMix": [
+      0.3,
+      0.58,
+      0.12
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.02
+        ],
+        [
+          0.2,
+          0.15
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.8,
+          0.85
+        ],
+        [
+          1,
+          0.98
+        ]
+      ]
+    }
+  },
+  "grain": {
+    "factor": 1.15,
+    "roughness": 0.7,
+    "chroma": 0
+  },
+  "halation": {
+    "strength": 0.05,
+    "radiusMm": 0.25,
+    "threshold": 0.86,
+    "tint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "P&B cinematográfico clássico."
+  }
+}

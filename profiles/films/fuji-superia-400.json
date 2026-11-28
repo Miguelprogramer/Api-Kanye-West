@@ -1,0 +1,117 @@
+{
+  "kind": "film",
+  "id": "fuji-superia-400",
+  "brand": "Fujifilm",
+  "name": "Superia X-TRA 400",
+  "format": "photo",
+  "type": "color-negative",
+  "iso": 400,
+  "color": {
+    "matrix": [
+      1.05,
+      -0.03,
+      -0.02,
+      -0.03,
+      1.06,
+      -0.03,
+      -0.02,
+      -0.04,
+      1.06
+    ],
+    "wbGain": [
+      0.98,
+      1.01,
+      1
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.025
+        ],
+        [
+          0.25,
+          0.23
+        ],
+        [
+          0.5,
+          0.505
+        ],
+        [
+          0.75,
+          0.785
+        ],
+        [
+          1,
+          0.97
+        ]
+      ],
+      "g": [
+        [
+          0,
+          0.01
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.01
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          0.98
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.98,
+      "midtones": 1.06,
+      "highlights": 0.92
+    },
+    "splitTone": {
+      "shadows": [
+        -0.004,
+        0.008,
+        0.006
+      ],
+      "highlights": [
+        0.004,
+        0.006,
+        0
+      ]
+    }
+  },
+  "grain": {
+    "factor": 1.05,
+    "roughness": 0.6,
+    "chroma": 0.35
+  },
+  "halation": {
+    "strength": 0.07,
+    "radiusMm": 0.26,
+    "threshold": 0.82,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Sombras esverdeadas/ciano, tons frios típicos da Fuji."
+  }
+}

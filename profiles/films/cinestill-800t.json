@@ -1,0 +1,117 @@
+{
+  "kind": "film",
+  "id": "cinestill-800t",
+  "brand": "CineStill",
+  "name": "800T",
+  "format": "photo",
+  "type": "color-negative",
+  "iso": 800,
+  "color": {
+    "matrix": [
+      1.05,
+      -0.03,
+      -0.02,
+      -0.03,
+      1.05,
+      -0.02,
+      -0.02,
+      -0.04,
+      1.06
+    ],
+    "wbGain": [
+      0.9,
+      0.98,
+      1.12
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.03
+        ],
+        [
+          0.25,
+          0.235
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          0.75,
+          0.785
+        ],
+        [
+          1,
+          0.97
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.02
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          1,
+          0.99
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.95,
+      "midtones": 1.05,
+      "highlights": 0.95
+    },
+    "splitTone": {
+      "shadows": [
+        -0.006,
+        0.004,
+        0.014
+      ],
+      "highlights": [
+        0.01,
+        0.004,
+        -0.004
+      ]
+    }
+  },
+  "grain": {
+    "factor": 1,
+    "roughness": 0.6,
+    "chroma": 0.4
+  },
+  "halation": {
+    "strength": 0.65,
+    "radiusMm": 0.6,
+    "threshold": 0.72,
+    "tint": [
+      1,
+      0.22,
+      0.08
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Vision3 500T sem remjet: halation vermelha forte em luzes pontuais, balanço tungstênio."
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "kind": "film",
+  "id": "kodak-vision3-500t",
+  "brand": "Kodak",
+  "name": "Vision3 500T 5219 (+ 2383)",
+  "format": "cinema",
+  "type": "cinema-negative",
+  "iso": 500,
+  "color": {
+    "matrix": [
+      1.06,
+      -0.04,
+      -0.02,
+      -0.03,
+      1.05,
+      -0.02,
+      -0.02,
+      -0.05,
+      1.07
+    ],
+    "wbGain": [
+      0.95,
+      0.99,
+      1.06
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.02
+        ],
+        [
+          0.18,
+          0.14
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.8,
+          0.84
+        ],
+        [
+          1,
+          0.96
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.505
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.02
+        ],
+        [
+          0.5,
+          0.49
+        ],
+        [
+          1,
+          0.97
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.95,
+      "midtones": 1.06,
+      "highlights": 0.88
+    },
+    "splitTone": {
+      "shadows": [
+        -0.008,
+        0.006,
+        0.012
+      ],
+      "highlights": [
+        0.016,
+        0.008,
+        -0.008
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.9,
+    "roughness": 0.55,
+    "chroma": 0.3
+  },
+  "halation": {
+    "strength": 0.04,
+    "radiusMm": 0.2,
+    "threshold": 0.86,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Negativo cine + emulação de cópia 2383: sombras teal, peles quentes. Remjet limita halation."
+  }
+}

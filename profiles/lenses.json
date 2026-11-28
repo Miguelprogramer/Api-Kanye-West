@@ -1,0 +1,245 @@
+{
+  "kind": "lenses",
+  "version": 1,
+  "items": [
+    {
+      "id": "sony-fe-24-70-gm2", "kind": "lens", "brand": "Sony", "name": "FE 24-70mm f/2.8 GM II",
+      "focalRange": [24, 70], "maxAperture": 2.8, "lensFormat": ["135"],
+      "distortion": { "k1": -0.025, "k2": 0.004, "atTele": 0.012 },
+      "vignette": { "stops": 1.1, "falloff": 2.2 },
+      "chromaticAberration": { "lateral": 0.0006 },
+      "bokeh": { "softness": 0.7, "swirl": 0.05, "highlight": 0.6 },
+      "rendering": { "veil": 0.0, "glow": 0.0 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.35, "notes": "Distorção real é corrigida no corpo; aqui simulada sem correção." }
+    },
+    {
+      "id": "sony-fe-50-12-gm", "kind": "lens", "brand": "Sony", "name": "FE 50mm f/1.2 GM",
+      "focal": 50, "maxAperture": 1.2, "lensFormat": ["135"],
+      "distortion": { "k1": -0.008 }, "vignette": { "stops": 1.8, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0004 },
+      "bokeh": { "softness": 0.95, "swirl": 0.08, "highlight": 0.5 },
+      "rendering": { "veil": 0.0, "glow": 0.0 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.35 }
+    },
+    {
+      "id": "sony-fe-85-18", "kind": "lens", "brand": "Sony", "name": "FE 85mm f/1.8",
+      "focal": 85, "maxAperture": 1.8, "lensFormat": ["135"],
+      "distortion": { "k1": 0.006 }, "vignette": { "stops": 1.3, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0007 },
+      "bokeh": { "softness": 0.8, "swirl": 0.1, "highlight": 0.7 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "sony-e-16-50-kit", "kind": "lens", "brand": "Sony", "name": "E PZ 16-50mm f/3.5-5.6 (kit APS-C)",
+      "focalRange": [16, 50], "maxAperture": 3.5, "lensFormat": ["135"], "apsOnly": true,
+      "distortion": { "k1": -0.06, "k2": 0.01, "atTele": 0.01 }, "vignette": { "stops": 1.6, "falloff": 2.2 },
+      "chromaticAberration": { "lateral": 0.0016 },
+      "bokeh": { "softness": 0.45, "swirl": 0.15, "highlight": 0.4 },
+      "rendering": { "veil": 0.006 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3, "notes": "Lente kit com forte distorção barril em 16mm (sem correção)." }
+    },
+    {
+      "id": "sigma-35-14-art", "kind": "lens", "brand": "Sigma", "name": "35mm f/1.4 DG HSM Art",
+      "focal": 35, "maxAperture": 1.4, "lensFormat": ["135"],
+      "distortion": { "k1": -0.012 }, "vignette": { "stops": 1.7, "falloff": 2.1 },
+      "chromaticAberration": { "lateral": 0.0008 },
+      "bokeh": { "softness": 0.8, "swirl": 0.12, "highlight": 0.6 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "canon-rf-50-12l", "kind": "lens", "brand": "Canon", "name": "RF 50mm f/1.2L USM",
+      "focal": 50, "maxAperture": 1.2, "lensFormat": ["135"],
+      "distortion": { "k1": -0.006 }, "vignette": { "stops": 2.0, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0004 },
+      "bokeh": { "softness": 0.95, "swirl": 0.06, "highlight": 0.55 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "canon-ef-85-12l2", "kind": "lens", "brand": "Canon", "name": "EF 85mm f/1.2L II",
+      "focal": 85, "maxAperture": 1.2, "lensFormat": ["135"],
+      "distortion": { "k1": 0.004 }, "vignette": { "stops": 2.0, "falloff": 1.9 },
+      "chromaticAberration": { "lateral": 0.0012 },
+      "bokeh": { "softness": 1.0, "swirl": 0.08, "highlight": 0.7 },
+      "rendering": { "veil": 0.004, "glow": 0.04 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3, "notes": "Conhecida por aberração cromática longitudinal e bokeh muito suave." }
+    },
+    {
+      "id": "nikon-z-50-18s", "kind": "lens", "brand": "Nikon", "name": "NIKKOR Z 50mm f/1.8 S",
+      "focal": 50, "maxAperture": 1.8, "lensFormat": ["135"],
+      "distortion": { "k1": -0.01 }, "vignette": { "stops": 1.3, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0004 },
+      "bokeh": { "softness": 0.75, "swirl": 0.06, "highlight": 0.5 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "nikon-105-14e", "kind": "lens", "brand": "Nikon", "name": "AF-S NIKKOR 105mm f/1.4E ED",
+      "focal": 105, "maxAperture": 1.4, "lensFormat": ["135"],
+      "distortion": { "k1": 0.004 }, "vignette": { "stops": 1.5, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0003 },
+      "bokeh": { "softness": 1.0, "swirl": 0.04, "highlight": 0.5 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.3 }
+    },
+    {
+      "id": "leica-summilux-35-preasph", "kind": "lens", "brand": "Leica", "name": "Summilux-M 35mm f/1.4 (pré-ASPH)",
+      "focal": 35, "maxAperture": 1.4, "lensFormat": ["135"],
+      "distortion": { "k1": -0.015 }, "vignette": { "stops": 2.0, "falloff": 2.2 },
+      "chromaticAberration": { "lateral": 0.0012 },
+      "bokeh": { "softness": 0.75, "swirl": 0.3, "highlight": 0.8 },
+      "rendering": { "veil": 0.012, "glow": 0.22 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25, "notes": "Famoso 'glow' (aberração esférica) aberta em f/1.4." }
+    },
+    {
+      "id": "zeiss-planar-50-14", "kind": "lens", "brand": "Carl Zeiss", "name": "Planar 50mm f/1.4 (C/Y)",
+      "focal": 50, "maxAperture": 1.4, "lensFormat": ["135"],
+      "distortion": { "k1": -0.01 }, "vignette": { "stops": 1.7, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.001 },
+      "bokeh": { "softness": 0.8, "swirl": 0.2, "highlight": 0.7 },
+      "rendering": { "veil": 0.008, "glow": 0.1 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "helios-44-2", "kind": "lens", "brand": "KMZ", "name": "Helios 44-2 58mm f/2",
+      "focal": 58, "maxAperture": 2.0, "lensFormat": ["135"],
+      "distortion": { "k1": -0.006 }, "vignette": { "stops": 1.6, "falloff": 1.8 },
+      "chromaticAberration": { "lateral": 0.0018 },
+      "bokeh": { "softness": 0.85, "swirl": 0.85, "highlight": 0.9 },
+      "rendering": { "veil": 0.02, "glow": 0.12 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25, "notes": "Bokeh giratório (swirl) por curvatura de campo." }
+    },
+    {
+      "id": "canon-fd-50-14", "kind": "lens", "brand": "Canon", "name": "FD 50mm f/1.4 S.S.C.",
+      "focal": 50, "maxAperture": 1.4, "lensFormat": ["135"],
+      "distortion": { "k1": -0.012 }, "vignette": { "stops": 1.7, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0012 },
+      "bokeh": { "softness": 0.8, "swirl": 0.25, "highlight": 0.7 },
+      "rendering": { "veil": 0.01, "glow": 0.12 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "nikkor-50-14-ais", "kind": "lens", "brand": "Nikon", "name": "Nikkor 50mm f/1.4 AI-S",
+      "focal": 50, "maxAperture": 1.4, "lensFormat": ["135"],
+      "distortion": { "k1": -0.012 }, "vignette": { "stops": 1.7, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0011 },
+      "bokeh": { "softness": 0.75, "swirl": 0.22, "highlight": 0.7 },
+      "rendering": { "veil": 0.01, "glow": 0.1 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "nikkor-28-28-ais", "kind": "lens", "brand": "Nikon", "name": "Nikkor 28mm f/2.8 AI-S",
+      "focal": 28, "maxAperture": 2.8, "lensFormat": ["135"],
+      "distortion": { "k1": -0.03 }, "vignette": { "stops": 1.4, "falloff": 2.4 },
+      "chromaticAberration": { "lateral": 0.0014 },
+      "bokeh": { "softness": 0.5, "swirl": 0.2, "highlight": 0.6 },
+      "rendering": { "veil": 0.008 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "samyang-8-fisheye", "kind": "lens", "brand": "Samyang", "name": "8mm f/3.5 Fisheye",
+      "focal": 8, "maxAperture": 3.5, "lensFormat": ["135"],
+      "distortion": { "k1": -0.42, "k2": 0.08 }, "vignette": { "stops": 1.2, "falloff": 3.0 },
+      "chromaticAberration": { "lateral": 0.0025 },
+      "bokeh": { "softness": 0.2, "swirl": 0.0, "highlight": 0.3 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.2, "notes": "Projeção fisheye aproximada por distorção radial polinomial." }
+    },
+    {
+      "id": "contax-sonnar-38", "kind": "lens", "brand": "Carl Zeiss", "name": "Sonnar T* 38mm f/2.8 (Contax T2)",
+      "focal": 38, "maxAperture": 2.8, "lensFormat": ["fixed"],
+      "distortion": { "k1": -0.012 }, "vignette": { "stops": 1.5, "falloff": 2.2 },
+      "chromaticAberration": { "lateral": 0.0008 },
+      "bokeh": { "softness": 0.5, "swirl": 0.1, "highlight": 0.6 },
+      "rendering": { "veil": 0.004 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "zeiss-planar-80-cf", "kind": "lens", "brand": "Carl Zeiss", "name": "Planar 80mm f/2.8 CF (Hasselblad)",
+      "focal": 80, "maxAperture": 2.8, "lensFormat": ["120"],
+      "distortion": { "k1": -0.004 }, "vignette": { "stops": 1.0, "falloff": 2.2 },
+      "chromaticAberration": { "lateral": 0.0005 },
+      "bokeh": { "softness": 0.75, "swirl": 0.08, "highlight": 0.6 },
+      "rendering": { "veil": 0.004 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "mamiya-z-110", "kind": "lens", "brand": "Mamiya", "name": "Sekor Z 110mm f/2.8 W (RZ67)",
+      "focal": 110, "maxAperture": 2.8, "lensFormat": ["120"],
+      "distortion": { "k1": -0.003 }, "vignette": { "stops": 0.9, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0004 },
+      "bokeh": { "softness": 0.85, "swirl": 0.06, "highlight": 0.6 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "pentax-105-24", "kind": "lens", "brand": "Pentax", "name": "SMC Takumar 6x7 105mm f/2.4",
+      "focal": 105, "maxAperture": 2.4, "lensFormat": ["120"],
+      "distortion": { "k1": -0.005 }, "vignette": { "stops": 1.3, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0008 },
+      "bokeh": { "softness": 0.9, "swirl": 0.18, "highlight": 0.7 },
+      "rendering": { "veil": 0.006, "glow": 0.06 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "cooke-s4-32", "kind": "lens", "brand": "Cooke", "name": "S4/i 32mm T2",
+      "focal": 32, "maxAperture": 2.0, "lensFormat": ["cine"],
+      "distortion": { "k1": -0.012 }, "vignette": { "stops": 0.9, "falloff": 2.2 },
+      "chromaticAberration": { "lateral": 0.0005 },
+      "bokeh": { "softness": 0.75, "swirl": 0.05, "highlight": 0.5 },
+      "rendering": { "veil": 0.003, "glow": 0.04 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25, "notes": "'Cooke look': contraste suave, transição de foco gentil." }
+    },
+    {
+      "id": "arri-signature-47", "kind": "lens", "brand": "ARRI", "name": "Signature Prime 47mm T1.8",
+      "focal": 47, "maxAperture": 1.8, "lensFormat": ["cine"],
+      "distortion": { "k1": -0.005 }, "vignette": { "stops": 1.0, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0002 },
+      "bokeh": { "softness": 0.9, "swirl": 0.02, "highlight": 0.45 },
+      "rendering": { "veil": 0.002, "glow": 0.03 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "zeiss-super-speed-50", "kind": "lens", "brand": "Carl Zeiss", "name": "Super Speed 50mm T1.3 (Mk II)",
+      "focal": 50, "maxAperture": 1.3, "lensFormat": ["cine"],
+      "distortion": { "k1": -0.008 }, "vignette": { "stops": 1.6, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0012 },
+      "bokeh": { "softness": 0.85, "swirl": 0.15, "highlight": 0.8 },
+      "rendering": { "veil": 0.014, "glow": 0.18 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25, "notes": "Vintage: flare e 'glow' em altas luzes aberta." }
+    },
+    {
+      "id": "canon-k35-55", "kind": "lens", "brand": "Canon", "name": "K35 55mm T1.3",
+      "focal": 55, "maxAperture": 1.3, "lensFormat": ["cine"],
+      "distortion": { "k1": -0.008 }, "vignette": { "stops": 1.5, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0012 },
+      "bokeh": { "softness": 0.85, "swirl": 0.18, "highlight": 0.8 },
+      "rendering": { "veil": 0.016, "glow": 0.16 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.25 }
+    },
+    {
+      "id": "angenieux-optimo-24-290", "kind": "lens", "brand": "Angénieux", "name": "Optimo 24-290mm T2.8",
+      "focalRange": [24, 290], "maxAperture": 2.8, "lensFormat": ["cine"],
+      "distortion": { "k1": -0.018, "atTele": 0.01 }, "vignette": { "stops": 0.8, "falloff": 2.2 },
+      "chromaticAberration": { "lateral": 0.0006 },
+      "bokeh": { "softness": 0.7, "swirl": 0.04, "highlight": 0.5 },
+      "rendering": { "veil": 0.005 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.2 }
+    },
+    {
+      "id": "panavision-c-50", "kind": "lens", "brand": "Panavision", "name": "C-Series Anamórfica 50mm T2.3 (2×)",
+      "focal": 50, "maxAperture": 2.3, "lensFormat": ["cine"],
+      "distortion": { "k1": -0.03, "k2": 0.006 }, "vignette": { "stops": 1.4, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.0014 },
+      "bokeh": { "softness": 0.85, "swirl": 0.1, "highlight": 0.9 },
+      "rendering": { "veil": 0.012, "glow": 0.08 },
+      "anamorphic": { "squeeze": 2.0, "streak": 0.45, "streakTint": [0.35, 0.55, 1.0], "aspect": 2.39 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.2, "notes": "Bokeh oval vertical, flare horizontal azul, distorção 'mumps'." }
+    },
+    {
+      "id": "cooke-anamorphic-40", "kind": "lens", "brand": "Cooke", "name": "Anamorphic/i 40mm T2.3 (2×)",
+      "focal": 40, "maxAperture": 2.3, "lensFormat": ["cine"],
+      "distortion": { "k1": -0.035, "k2": 0.006 }, "vignette": { "stops": 1.2, "falloff": 2.0 },
+      "chromaticAberration": { "lateral": 0.001 },
+      "bokeh": { "softness": 0.8, "swirl": 0.08, "highlight": 0.8 },
+      "rendering": { "veil": 0.008, "glow": 0.06 },
+      "anamorphic": { "squeeze": 2.0, "streak": 0.3, "streakTint": [0.5, 0.65, 1.0], "aspect": 2.39 },
+      "calibration": { "method": "manual-estimate", "confidence": 0.2 }
+    }
+  ]
+}

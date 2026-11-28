@@ -1,0 +1,112 @@
+{
+  "kind": "film",
+  "id": "kodak-portra-400",
+  "brand": "Kodak",
+  "name": "Portra 400",
+  "format": "photo",
+  "type": "color-negative",
+  "iso": 400,
+  "color": {
+    "matrix": [
+      1.04,
+      -0.03,
+      -0.01,
+      -0.02,
+      1.03,
+      -0.01,
+      -0.01,
+      -0.04,
+      1.05
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.035
+        ],
+        [
+          0.25,
+          0.245
+        ],
+        [
+          0.5,
+          0.515
+        ],
+        [
+          0.75,
+          0.775
+        ],
+        [
+          1,
+          0.955
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.515
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.015
+        ],
+        [
+          0.5,
+          0.48
+        ],
+        [
+          1,
+          0.97
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.9,
+      "midtones": 0.97,
+      "highlights": 0.84
+    },
+    "splitTone": {
+      "shadows": [
+        0,
+        0.005,
+        0.01
+      ],
+      "highlights": [
+        0.014,
+        0.007,
+        -0.01
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.75,
+    "roughness": 0.45,
+    "chroma": 0.25
+  },
+  "halation": {
+    "strength": 0.06,
+    "radiusMm": 0.25,
+    "threshold": 0.82,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Baixo contraste, tons de pele quentes, altas luzes suaves e dessaturadas."
+  }
+}

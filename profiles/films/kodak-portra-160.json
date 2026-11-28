@@ -1,0 +1,112 @@
+{
+  "kind": "film",
+  "id": "kodak-portra-160",
+  "brand": "Kodak",
+  "name": "Portra 160",
+  "format": "photo",
+  "type": "color-negative",
+  "iso": 160,
+  "color": {
+    "matrix": [
+      1.03,
+      -0.02,
+      -0.01,
+      -0.02,
+      1.03,
+      -0.01,
+      -0.01,
+      -0.03,
+      1.04
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.03
+        ],
+        [
+          0.25,
+          0.24
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          0.75,
+          0.775
+        ],
+        [
+          1,
+          0.96
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.01
+        ],
+        [
+          0.5,
+          0.485
+        ],
+        [
+          1,
+          0.975
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.88,
+      "midtones": 0.93,
+      "highlights": 0.82
+    },
+    "splitTone": {
+      "shadows": [
+        0,
+        0.004,
+        0.008
+      ],
+      "highlights": [
+        0.01,
+        0.006,
+        -0.006
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.65,
+    "roughness": 0.4,
+    "chroma": 0.2
+  },
+  "halation": {
+    "strength": 0.05,
+    "radiusMm": 0.22,
+    "threshold": 0.85,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Ainda mais suave e pastel que o Portra 400."
+  }
+}

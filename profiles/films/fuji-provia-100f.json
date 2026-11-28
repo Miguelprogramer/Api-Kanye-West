@@ -1,0 +1,84 @@
+{
+  "kind": "film",
+  "id": "fuji-provia-100f",
+  "brand": "Fujifilm",
+  "name": "Provia 100F",
+  "format": "photo",
+  "type": "slide",
+  "iso": 100,
+  "color": {
+    "matrix": [
+      1.06,
+      -0.04,
+      -0.02,
+      -0.03,
+      1.06,
+      -0.03,
+      -0.02,
+      -0.05,
+      1.07
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0
+        ],
+        [
+          0.2,
+          0.16
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.8,
+          0.84
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 1.03,
+      "midtones": 1.1,
+      "highlights": 1
+    },
+    "splitTone": {
+      "shadows": [
+        0,
+        0.002,
+        0.006
+      ],
+      "highlights": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.55,
+    "roughness": 0.3,
+    "chroma": 0.15
+  },
+  "halation": {
+    "strength": 0.02,
+    "radiusMm": 0.15,
+    "threshold": 0.9,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Cromo neutro de referência."
+  }
+}

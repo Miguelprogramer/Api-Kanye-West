@@ -1,0 +1,103 @@
+{
+  "kind": "film",
+  "id": "kodak-vision3-200t",
+  "brand": "Kodak",
+  "name": "Vision3 200T 5213 (+ 2383)",
+  "format": "cinema",
+  "type": "cinema-negative",
+  "iso": 200,
+  "color": {
+    "matrix": [
+      1.06,
+      -0.04,
+      -0.02,
+      -0.03,
+      1.05,
+      -0.02,
+      -0.02,
+      -0.05,
+      1.07
+    ],
+    "wbGain": [
+      0.96,
+      0.99,
+      1.05
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.018
+        ],
+        [
+          0.18,
+          0.14
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.8,
+          0.84
+        ],
+        [
+          1,
+          0.965
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.02
+        ],
+        [
+          0.5,
+          0.495
+        ],
+        [
+          1,
+          0.975
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 0.95,
+      "midtones": 1.05,
+      "highlights": 0.9
+    },
+    "splitTone": {
+      "shadows": [
+        -0.007,
+        0.005,
+        0.011
+      ],
+      "highlights": [
+        0.014,
+        0.008,
+        -0.007
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.8,
+    "roughness": 0.5,
+    "chroma": 0.25
+  },
+  "halation": {
+    "strength": 0.035,
+    "radiusMm": 0.2,
+    "threshold": 0.86,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Tungstênio, grão fino."
+  }
+}

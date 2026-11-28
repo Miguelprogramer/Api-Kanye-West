@@ -1,0 +1,62 @@
+{
+  "kind": "film",
+  "id": "ilford-delta-3200",
+  "brand": "Ilford",
+  "name": "Delta 3200",
+  "format": "photo",
+  "type": "bw",
+  "iso": 3200,
+  "color": {
+    "monochrome": true,
+    "bwMix": [
+      0.32,
+      0.52,
+      0.16
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.06
+        ],
+        [
+          0.25,
+          0.26
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          0.75,
+          0.77
+        ],
+        [
+          1,
+          0.95
+        ]
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.85,
+    "roughness": 0.8,
+    "chroma": 0
+  },
+  "halation": {
+    "strength": 0.04,
+    "radiusMm": 0.25,
+    "threshold": 0.86,
+    "tint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Alta sensibilidade: grão grosso, pretos lavados."
+  }
+}

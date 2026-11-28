@@ -1,0 +1,117 @@
+{
+  "kind": "film",
+  "id": "kodak-ultramax-400",
+  "brand": "Kodak",
+  "name": "UltraMax 400",
+  "format": "photo",
+  "type": "color-negative",
+  "iso": 400,
+  "color": {
+    "matrix": [
+      1.07,
+      -0.05,
+      -0.02,
+      -0.03,
+      1.06,
+      -0.03,
+      -0.02,
+      -0.06,
+      1.08
+    ],
+    "wbGain": [
+      1.02,
+      1,
+      0.96
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0.025
+        ],
+        [
+          0.25,
+          0.225
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          0.75,
+          0.79
+        ],
+        [
+          1,
+          0.975
+        ]
+      ],
+      "r": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.515
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.015
+        ],
+        [
+          0.5,
+          0.47
+        ],
+        [
+          1,
+          0.95
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 1,
+      "midtones": 1.12,
+      "highlights": 0.96
+    },
+    "splitTone": {
+      "shadows": [
+        0,
+        0.004,
+        0.006
+      ],
+      "highlights": [
+        0.016,
+        0.01,
+        -0.01
+      ]
+    }
+  },
+  "grain": {
+    "factor": 1.1,
+    "roughness": 0.6,
+    "chroma": 0.35
+  },
+  "halation": {
+    "strength": 0.08,
+    "radiusMm": 0.28,
+    "threshold": 0.8,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Contraste e saturação acima do Portra, grão mais aparente."
+  }
+}

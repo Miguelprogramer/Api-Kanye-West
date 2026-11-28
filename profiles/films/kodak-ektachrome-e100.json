@@ -1,0 +1,103 @@
+{
+  "kind": "film",
+  "id": "kodak-ektachrome-e100",
+  "brand": "Kodak",
+  "name": "Ektachrome E100",
+  "format": "photo",
+  "type": "slide",
+  "iso": 100,
+  "color": {
+    "matrix": [
+      1.06,
+      -0.04,
+      -0.02,
+      -0.03,
+      1.06,
+      -0.03,
+      -0.02,
+      -0.04,
+      1.06
+    ],
+    "wbGain": [
+      0.98,
+      1,
+      1.03
+    ],
+    "curves": {
+      "master": [
+        [
+          0,
+          0
+        ],
+        [
+          0.2,
+          0.15
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.8,
+          0.85
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0.01
+        ],
+        [
+          0.5,
+          0.51
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "saturation": {
+      "shadows": 1.05,
+      "midtones": 1.12,
+      "highlights": 1
+    },
+    "splitTone": {
+      "shadows": [
+        0,
+        0.002,
+        0.008
+      ],
+      "highlights": [
+        0,
+        0.002,
+        0.004
+      ]
+    }
+  },
+  "grain": {
+    "factor": 0.6,
+    "roughness": 0.35,
+    "chroma": 0.15
+  },
+  "halation": {
+    "strength": 0.02,
+    "radiusMm": 0.15,
+    "threshold": 0.9,
+    "tint": [
+      1,
+      0.32,
+      0.12
+    ]
+  },
+  "calibration": {
+    "method": "manual-estimate",
+    "confidence": 0.3,
+    "samples": [],
+    "notes": "Cromo limpo, levemente frio, contraste de positivo."
+  }
+}
