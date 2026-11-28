@@ -1,12 +1,12 @@
 // Service worker: cache do app e dos perfis para funcionar offline.
-const VERSION = 'filmsim-v1';
+const VERSION = 'filmsim-v2';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/selection.js',
   'js/components/ui.js', 'js/components/preview.js', 'js/components/capture.js',
   'js/components/type-selector.js', 'js/components/body-selector.js', 'js/components/lens-selector.js',
-  'js/components/film-selector.js', 'js/components/adjustments.js', 'js/components/calibration-view.js',
+  'js/components/film-selector.js', 'js/components/equipment-art.js', 'assets/equipment/credits.json', 'js/components/adjustments.js', 'js/components/calibration-view.js',
   'js/engine/engine.js', 'js/engine/webgl-engine.js', 'js/engine/shaders.js', 'js/engine/cpu-pipeline.js',
   'js/engine/params.js', 'js/engine/curves.js', 'js/engine/color.js',
   'js/profiles/catalog.js', 'js/profiles/schema.js', 'js/profiles/user-store.js',
@@ -22,6 +22,11 @@ self.addEventListener('install', (e) => {
     // perfis de filme listados no índice
     const idx = await (await fetch('profiles/index.json')).json();
     await cache.addAll(idx.films.map((f) => 'profiles/' + f));
+    // fotos dos equipamentos (opcionais: falha de uma não impede a instalação)
+    try {
+      const credits = await (await fetch('assets/equipment/credits.json')).json();
+      await Promise.allSettled(Object.values(credits.items || {}).map((p) => cache.add('assets/equipment/' + p.file)));
+    } catch { /* sem fotos */ }
     self.skipWaiting();
   })());
 });
@@ -37,7 +42,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.includes('/profiles/')) {
+  if (url.pathname.includes('/profiles/') || url.pathname.endsWith('/credits.json')) {
     e.respondWith(fetch(e.request).then((r) => {
       const copy = r.clone();
       caches.open(VERSION).then((c) => c.put(e.request, copy));

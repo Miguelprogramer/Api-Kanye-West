@@ -1,4 +1,5 @@
-import { h, cardList, chip, calibrationChip, fstop } from './ui.js';
+import { h, cardList, chip, calibrationChip, fstop, equipmentImage, hero } from './ui.js';
+import { lensArt } from './equipment-art.js';
 
 export function lensTags(l) {
   const tags = [];
@@ -20,13 +21,16 @@ export function renderLensSelector(el, { store, catalog }) {
   const body = catalog.body(st.bodyId);
   const lenses = catalog.lensesFor(body);
   if (!lenses.length) { el.replaceChildren(h('p', { class: 'empty' }, 'Nenhuma lente compatível com este corpo.')); return; }
+  const sel = catalog.lens(st.lensId);
   el.replaceChildren(
+    hero(sel, catalog, lensArt, sel ? `${sel.brand} · ${sel.focalRange ? sel.focalRange.join('–') : sel.focal} mm · ${fstop(sel.maxAperture)}` : ''),
     body?.fixedLens ? h('p', { class: 'note' }, 'Este corpo tem lente fixa.') : null,
     cardList(lenses, {
       selected: st.lensId,
       groupBy: (l) => l.brand,
       onSelect: (l) => store.set({ lensId: l.id, settings: { ...store.get().settings, aperture: null, focal: null } }),
       render: (l) => [
+        equipmentImage(l, catalog, lensArt),
         h('span', { class: 'card-main' },
           h('strong', {}, l.name),
           h('small', {}, `${l.focalRange ? l.focalRange.join('–') : l.focal} mm · ${fstop(l.maxAperture)}`),

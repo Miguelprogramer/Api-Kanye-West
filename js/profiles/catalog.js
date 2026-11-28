@@ -10,7 +10,7 @@ export const CAMERA_TYPES = [
 ];
 
 export class Catalog {
-  constructor() { this.bodies = []; this.lenses = []; this.films = []; this.errors = []; }
+  constructor() { this.bodies = []; this.lenses = []; this.films = []; this.errors = []; this.photos = {}; }
 
   async load(base = 'profiles/') {
     const index = await fetchJson(base + 'index.json');
@@ -23,6 +23,7 @@ export class Catalog {
     this.lenses = this._accept(lenses.items);
     this.films = this._accept(films);
     this.mergeUser();
+    try { this.photos = (await fetchJson('assets/equipment/credits.json')).items || {}; } catch { this.photos = {}; }
     return this;
   }
 
@@ -43,6 +44,12 @@ export class Catalog {
       else ok.push(p);
     }
     return ok;
+  }
+
+  /** Foto real (com crédito) de um corpo/lente, se existir. */
+  photo(id) {
+    const p = this.photos[id];
+    return p && p.file && p.license && p.author ? { ...p, src: 'assets/equipment/' + p.file } : null;
   }
 
   body(id) { return this.bodies.find((b) => b.id === id); }

@@ -84,3 +84,33 @@ export function toast(msg, ms = 2600) {
 }
 
 export function fstop(n) { return 'f/' + (Math.round(n * 10) / 10).toString().replace(/\.0$/, ''); }
+
+/**
+ * Imagem do equipamento: foto real (com crédito) quando existe em
+ * assets/equipment/credits.json; senão, ilustração gerada a partir do perfil.
+ */
+export function equipmentImage(profile, catalog, art, { size = 'thumb' } = {}) {
+  const photo = catalog.photo(profile.id) || (profile.image?.src ? profile.image : null);
+  const fig = h('figure', { class: `equip ${size}` + (photo ? ' photo' : ' art') });
+  const drawArt = () => { fig.classList.remove('photo'); fig.classList.add('art'); fig.innerHTML = art(profile); fig.title = 'Ilustração esquemática'; };
+  if (photo) {
+    const img = h('img', { src: photo.src, alt: profile.name, loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', drawArt, { once: true });
+    fig.append(img);
+    fig.title = `Foto: ${photo.author} · ${photo.license}`;
+  } else drawArt();
+  return fig;
+}
+
+export function photoCredit(profile, catalog) {
+  const p = catalog.photo(profile.id) || profile.image;
+  if (!p?.author) return h('small', { class: 'credit' }, 'Ilustração esquemática (sem foto disponível)');
+  return h('small', { class: 'credit' }, 'Foto: ', p.source ? h('a', { href: p.source, target: '_blank', rel: 'noopener' }, p.author) : p.author, ` · ${p.license}`);
+}
+
+/** Destaque do item selecionado no topo do painel. */
+export function hero(profile, catalog, art, subtitle) {
+  if (!profile) return null;
+  return h('div', { class: 'hero' }, equipmentImage(profile, catalog, art, { size: 'large' }),
+    h('div', { class: 'hero-text' }, h('strong', {}, profile.name), subtitle ? h('small', {}, subtitle) : null, photoCredit(profile, catalog)));
+}

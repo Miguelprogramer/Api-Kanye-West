@@ -1,4 +1,5 @@
-import { h, cardList, chip, calibrationChip } from './ui.js';
+import { h, cardList, chip, calibrationChip, equipmentImage, hero } from './ui.js';
+import { bodyArt } from './equipment-art.js';
 
 export function renderBodySelector(el, { store, catalog }) {
   const st = store.get();
@@ -8,11 +9,13 @@ export function renderBodySelector(el, { store, catalog }) {
     return b.brand;
   };
   const sorted = bodies.slice().sort((a, b) => group(a).localeCompare(group(b)));
-  el.replaceChildren(cardList(sorted, {
+  const sel = catalog.body(st.bodyId);
+  el.replaceChildren(hero(sel, catalog, bodyArt, sel ? `${sel.brand} · ${sel.sensor.format}` : ''), cardList(sorted, {
     selected: st.bodyId,
     groupBy: group,
     onSelect: (b) => store.set({ bodyId: b.id }),
     render: (b) => [
+      equipmentImage(b, catalog, bodyArt),
       h('span', { class: 'card-main' },
         h('strong', {}, b.name),
         h('small', {}, `${b.sensor.format} · ${b.sensor.widthMm}×${b.sensor.heightMm} mm · ${aspectLabel(b.aspect)}`),

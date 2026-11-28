@@ -28,6 +28,10 @@ export function validateProfile(p) {
   if (!p || typeof p !== 'object') return ['perfil inválido'];
   if (!p.id || typeof p.id !== 'string') errs.push('id obrigatório (string)');
   if (!p.name) errs.push('name obrigatório');
+  if (p.image !== undefined) {
+    if (!p.image || typeof p.image.src !== 'string') errs.push('image.src: string');
+    else if (!p.image.author || !p.image.license) errs.push('image: author e license obrigatórios (crédito da foto)');
+  }
   switch (p.kind) {
     case 'film':
       if (!['photo', 'cinema'].includes(p.format)) errs.push('format: "photo" ou "cinema"');

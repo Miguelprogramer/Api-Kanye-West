@@ -94,9 +94,11 @@ async function main() {
   }
   const short = (s) => (s.length > 14 ? s.slice(0, 13) + '…' : s);
 
+  let lastTab = null;
   function renderPanel() {
     const t = TABS.find((x) => x.id === store.get().tab) || TABS[0];
     t.render(panel, ctx);
+    if (t.id !== lastTab) { panel.scrollTop = 0; lastTab = t.id; }
   }
 
   function renderInfo() {

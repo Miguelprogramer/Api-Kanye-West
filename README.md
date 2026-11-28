@@ -30,6 +30,10 @@ filme**. A pré-visualização é processada em tempo real com **WebGL**, no pr�
 - **Módulo de extração** (`js/extraction/`): gera perfis JSON a partir de imagens de referência
   (carta ColorChecker, par neutra/filme ou imagem única) e mede curvas, matriz, saturação, grão,
   vinheta e aberração cromática. Funciona no app (🎯) e na CLI.
+- **Imagens dos equipamentos:** cada corpo e lente tem imagem no cartão e em destaque. Se houver
+  foto real em `assets/equipment/` ela é usada, com autor e licença exibidos. Se não houver, o app
+  mostra uma ilustração esquemática gerada a partir do perfil (tipo de corpo, focal, abertura,
+  cine/anamórfica).
 - **Offline:** o service worker guarda o app e todos os perfis em cache.
 - **Exportação** em até 4096 px pelo menu de compartilhamento do celular, ou como download.
 - Fallback em CPU (Canvas 2D) se o aparelho não tiver WebGL.
@@ -76,6 +80,7 @@ js/
 ├── store.js, selection.js # estado e regras de consistência
 ├── components/            # componentes de seleção e interface
 │   ├── type-selector.js, body-selector.js, lens-selector.js, film-selector.js, adjustments.js
+│   ├── equipment-art.js   # ilustrações vetoriais geradas a partir dos perfis
 │   ├── preview.js         # pré-visualização, gestos, exportação
 │   ├── capture.js         # galeria, câmera nativa, câmera ao vivo
 │   └── calibration-view.js# interface do módulo de extração
@@ -87,7 +92,8 @@ js/
 ├── profiles/              # módulo de perfis: catálogo, validação, perfis do usuário
 └── extraction/            # módulo de extração (puro, roda no navegador e no Node)
 profiles/                  # perfis JSON (corpos, lentes, filmes)
-tools/                     # serve.mjs, extract-profile.mjs, validate-profiles.mjs
+tools/                     # serve.mjs, extract-profile.mjs, validate-profiles.mjs, fetch-equipment-photos.mjs
+assets/equipment/          # fotos reais (opcionais) + credits.json
 tests/                     # testes com imagens sintéticas de "verdade conhecida"
 docs/PROFILES.md           # formato dos perfis e guia de extração
 ```
@@ -105,6 +111,23 @@ docs/PROFILES.md           # formato dos perfis e guia de extração
   ```
 
   Veja o guia completo em [docs/PROFILES.md](docs/PROFILES.md#gerar-um-perfil-a-partir-de-imagens-engenharia-reversa).
+
+## Fotos reais dos equipamentos
+
+As fotos ficam em `assets/equipment/<id>.jpg`. O registro fica em `assets/equipment/credits.json`,
+e cada entrada exige `file`, `author`, `license` e `source`: o app só mostra fotos com crédito.
+
+```bash
+npm run photos -- --dry-run          # mostra a foto que escolheria para cada item (Wikimedia Commons)
+npm run photos                       # baixa as fotos que faltam (só licenças CC0/PD/CC BY/CC BY-SA)
+npm run photos -- --only leica-m6    # um item específico
+```
+
+A busca automática pode escolher a imagem errada. Revise as fotos e, quando necessário, fixe o
+arquivo certo em `assets/equipment/sources.json` (`"leica-m6": "File:Nome do arquivo.jpg"`). Para
+usar uma foto própria, coloque o arquivo na pasta e adicione a entrada em `credits.json`. Um
+perfil também pode ter `"image": { "src", "author", "license" }`. Não use fotos de fabricantes
+ou de lojas sem permissão.
 
 ## Limitações conhecidas
 
