@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Cidade dos dez</title>
-<meta name="claude:search" content="Simulação econômica de dez agentes numa cidade em pixel art. Eles plantam para comer, negociam, contratam, emprestam e compram terra, falando uma língua que inventam. Mostra a cidade ao vivo, diálogos, preços, riqueza, desigualdade, relações e a ficha de cada um. Dá para acelerar e testar um imposto. Jogo de observação, no estilo simulador de vida e de fazenda.">
+<meta name="claude:search" content="Sociedade artificial em pixel art. Habitantes com redes neurais próprias plantam, conversam, casam, têm filhos, envelhecem e morrem; a cada capítulo uma LLM vive todos eles, que podem até sair da cidade e andar pela página. Mostra diálogos, famílias, cérebro, história e economia. Simulador de vida, no estilo aquário ou jogo de deus.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--g:#17453d;--g2:#0f322c;--p:#ffedb8;--p2:#f5d88a;--ink:#2a1f1a;--mut:#6b5540;--red:#d2381f;--blue:#1f5fa8}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--g);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip}
+body{margin:0;font-variant-ligatures:none;background:var(--g);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip}
 main{max-width:1272px;margin:auto;padding:14px 16px 40px}
 h1,h2,button,.px{font-family:'Pixelify Sans','Courier New',monospace}
 h1{margin:0;font-size:clamp(32px,4.4vw,46px);line-height:1.05;color:var(--p)}
@@ -23,11 +23,12 @@ button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:
 #view{overflow-x:auto;background:#000;box-shadow:0 0 0 4px var(--g2),0 8px 0 4px #0a2520}
 #stage{position:relative;overflow:hidden}
 canvas{display:block;width:100%;image-rendering:pixelated;cursor:pointer}
-.b{position:absolute;left:0;top:0;background:#fff;color:#1d1712;padding:1px 8px 3px;text-align:center;line-height:1.1;pointer-events:none;width:max-content;max-width:190px;box-shadow:0 0 0 2px #1d1712;visibility:hidden}
+.b{position:absolute;left:0;top:0;background:#fff;color:#1d1712;padding:1px 8px 3px;text-align:center;line-height:1.1;pointer-events:none;width:max-content;max-width:230px;box-shadow:0 0 0 2px #1d1712;visibility:hidden}
 .b b{font:700 18px/1.15 'Pixelify Sans',monospace;display:block}.b span{display:block;font-size:14px;line-height:1.2;color:#3d2c22}
+.b b:empty{display:none}.out{position:fixed;left:0;top:0;z-index:50;pointer-events:none}.out canvas{width:44px;image-rendering:pixelated}.out .b{top:auto;bottom:100%}
 .b.no{background:#ffd3c4}.b.ok{background:#d4f2c0}
 .log{display:flex;flex-direction:column;position:relative;min-height:340px}
-#log{position:absolute;inset:108px 0 0 16px;overflow-y:auto;margin:0;padding:0 12px 12px 0;list-style:none}
+#lw{flex:1;position:relative;min-height:220px;margin:12px -16px -16px 0}#log{position:absolute;inset:0;overflow-y:auto;margin:0;padding:0 12px 12px 0;list-style:none}
 #log li{padding:7px 0;border-top:2px solid var(--p2);font-size:15px;line-height:1.35}
 #log b{font:700 17px 'Pixelify Sans',monospace}
 .sw{display:inline-block;width:11px;height:11px;margin:0 5px 0 2px;box-shadow:0 0 0 2px var(--ink)}
@@ -48,7 +49,7 @@ canvas{display:block;width:100%;image-rendering:pixelated;cursor:pointer}
 .foot{color:#d9e6c4;max-width:70ch;margin:24px 0 0}
 @media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}.low{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){#stage{width:660px}#who{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{grid-template-columns:1fr 1fr}}
-.log .ctl button{font-size:15px;padding:0 9px;background:var(--p2)}.log .ctl button[aria-pressed=true]{background:var(--red)}
+.log .ctl{gap:4px;flex-wrap:nowrap}.log .ctl button{font-size:14px;padding:0 7px;background:var(--p2)}.log .ctl button[aria-pressed=true]{background:var(--red)}
 #log .hd{color:var(--mut);margin-bottom:3px}#log .sw{width:9px;height:9px}
 h3{margin:0 0 4px;font:700 16px 'Atkinson Hyperlegible',sans-serif}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}.two .row{grid-template-columns:104px minmax(0,1fr) 28px}.two p{margin:0}
 #who em{font:700 14px 'Atkinson Hyperlegible',sans-serif;float:right}
@@ -56,22 +57,34 @@ h3{margin:0 0 4px;font:700 16px 'Atkinson Hyperlegible',sans-serif}.two{display:
 .wide{grid-column:1/-1}#lex{columns:3 280px;column-gap:32px}#lex .row{break-inside:avoid}
 label{display:flex;align-items:center;gap:8px;color:var(--p)}select{font:16px 'Atkinson Hyperlegible',sans-serif;min-height:44px;padding:0 8px;background:var(--p);color:var(--ink);border:0}
 @media(max-width:640px){#who em{float:none;display:block}.two{grid-template-columns:minmax(0,1fr)}}
+#mind{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:16px}#mind input{font:16px 'Atkinson Hyperlegible',sans-serif;min-height:48px;padding:0 14px;border:0;background:#fff;color:var(--ink)}#mind button{min-height:48px;background:var(--red);color:#fff;box-shadow:inset 0 -4px #98240f}#mind button:disabled{background:#7d8f80;box-shadow:none;cursor:default}#mind p{grid-column:1/-1;margin:0;color:var(--p)}[hidden]{display:none!important}
+#mind input:focus-visible{outline:3px solid var(--p)}
+.nn{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}.nn i{width:15px;height:15px;outline:1px solid #0002}.want{grid-template-columns:170px minmax(0,1fr) 44px}
+.lst{list-style:none;margin:0 0 14px;padding:0}.lst li{padding:7px 0;border-top:2px solid var(--p2);line-height:1.4}.lst span{color:var(--mut)}.lst .sw{width:10px;height:10px}.lst b{font-weight:700}.mem{margin:0;padding-left:18px}#ficha h3{margin-top:10px}#ficha>p{margin:0}
+.row>span{overflow:hidden;text-overflow:ellipsis}#log .r-age{color:var(--mut);font-style:italic}
+@media(max-width:640px){#mind{grid-template-columns:minmax(0,1fr) auto}#mind input{grid-column:1/-1}.want{grid-template-columns:130px minmax(0,1fr) 40px}}
 </style></head><body><main>
-<header><div><h1>Cidade dos dez</h1><p>Plantam, vendem e juntam moedas para sobreviver. <span id="clock"></span></p></div>
+<header><div><h1>Cidade dos dez</h1><p>Nascem, amam, envelhecem e às vezes saem daqui. <span id="clock"></span></p></div>
 <div class="ctl"><button id="play">Pausar</button><button id="s1" data-s="1">1×</button><button id="s4" data-s="4">4×</button><button id="s16" data-s="16">16×</button><label for="tax">Imposto<select id="tax"><option value="0">nenhum</option><option value="10">10% ao dia</option><option value="30">30% ao dia</option><option value="60">60% ao dia</option></select></label><button id="zero">Recomeçar do zero</button></div></header>
+<form id="mind"><input id="voz" maxlength="300" aria-label="Dizer algo a eles" placeholder="Diga algo a eles, se quiser. Vão ouvir como uma voz de fora."><button id="go" disabled>Viver um capítulo</button><button id="stop" type="button" hidden>Parar</button><p id="stat" role="status"></p></form>
 <div class="top"><div id="view"><div id="stage"><canvas id="c" width="480" height="400" tabindex="0" role="img" aria-label="Cidade em pixel art com dez agentes andando e conversando"></canvas></div></div>
-<section class="panel log"><h2>O que estão dizendo</h2><div class="ctl"><button data-f="all">Tudo</button><button data-f="soc">Papo</button><button data-f="neg">Negócios</button><button data-f="fat">Fatos</button></div><ul id="log"></ul></section></div>
+<section class="panel log"><h2>O que estão dizendo</h2><div class="ctl"><button data-f="all">Tudo</button><button data-f="soc">Papo</button><button data-f="neg">Negócios</button><button data-f="vid">Vida</button><button data-f="men">Mentes</button></div><div id="lw"><ul id="log"></ul></div></section></div>
 <div class="kpi" id="kpi"></div>
 <div id="who"></div>
 <div class="low">
 <section class="panel"><h2 id="fh"></h2><div id="ficha"></div></section>
-<section class="panel"><h2>Quem está enriquecendo</h2><p class="note">Patrimônio em moedas: dinheiro, colheita, terra e crédito, menos dívidas.</p><div id="rich"></div></section>
-<section class="panel"><h2>Preços no mercado</h2><p class="note" id="mk"></p><svg class="chart" id="pc" role="img" aria-label="Preço de trigo, cenoura e abóbora ao longo do tempo"></svg></section>
-<section class="panel"><h2>Desigualdade ao longo do tempo</h2><p class="note">Zero é todos com o mesmo patrimônio; 100 é tudo com uma pessoa só. Mude o imposto lá em cima e compare: ele cobra de quem tem mais moedas que a média e divide entre todos na virada do dia.</p><svg class="chart" id="gc" role="img" aria-label="Índice de Gini ao longo do tempo"></svg></section>
-<section class="panel"><h2>Quem se dá com quem</h2><p class="note">Linha azul: se aproximaram. Tracejada vermelha: se estranham.</p><svg id="net" viewBox="0 0 440 400" role="img" aria-label="Rede de relações entre os dez agentes"></svg></section>
+<section class="panel"><h2>A rede neural por dentro</h2><div id="brain"></div></section>
+<section class="panel"><h2>História da cidade</h2><ul class="lst" id="cron"></ul></section>
+<section class="panel"><h2>O que fundaram</h2><ul class="lst" id="fun"></ul></section>
+<section class="panel"><h2>Casais e filhos</h2><ul class="lst" id="fam"></ul></section>
+<section class="panel"><h2>Quem já partiu</h2><ul class="lst" id="mor"></ul></section>
+<section class="panel"><h2>Quem se dá com quem</h2><p class="note">Rosa: casados. Azul: se aproximaram. Tracejada vermelha: se estranham.</p><svg id="net" viewBox="0 0 440 400" role="img" aria-label="Rede de relações entre os habitantes"></svg></section>
 <section class="panel"><h2>Relações de quem você escolheu</h2><p class="note">Toque em alguém na cidade, nos cartões ou na rede para trocar.</p><div id="rel"></div></section>
-<section class="panel wide"><h2>A língua que inventaram</h2><p class="note">A palavra mais usada para cada coisa e quantos dos dez já a usam.</p><div id="lex"></div></section></div>
-<p class="foot">Todos começam com um lote, 25 moedas e um pouco de comida, mas com solo e temperamento sorteados. Todo dia pagam 6 moedas de casa e lenha. O preço sobe quando falta e cai quando sobra. Quem lucra compra terra e contrata; quem perde a terra vive de salário, empréstimo ou ajuda. As palavras são inventadas por eles; o português dos balões é a tradução para você. Em 16× os balões somem, mas as conversas continuam no registro.</p>
+<section class="panel"><h2>Saúde da sociedade</h2><p class="note">Bem-estar junta saúde, comida, energia e humor. Gini mede desigualdade: 0 é todos iguais, 100 é tudo com um só.</p><svg class="chart" id="gc" role="img" aria-label="Bem-estar, desigualdade e população ao longo do tempo"></svg></section>
+<section class="panel"><h2>Preços no mercado</h2><p class="note" id="mk"></p><svg class="chart" id="pc" role="img" aria-label="Preço de trigo, cenoura e abóbora ao longo do tempo"></svg></section>
+<section class="panel wide"><h2>Quem está enriquecendo</h2><p class="note">Patrimônio dos adultos em moedas: dinheiro, colheita, terra e crédito, menos dívidas.</p><div id="rich"></div></section>
+<section class="panel wide"><h2>A língua que inventaram</h2><p class="note" id="lx"></p><div id="lex"></div></section></div>
+<p class="foot">Cada habitante tem três redes neurais próprias: uma escolhe o que fazer, uma escolhe com quem e uma responde aos outros. Elas aprendem com o que o corpo sente. Os filhos herdam uma cópia com mutações. No capítulo, uma LLM assume todos ao mesmo tempo e escreve falas, afetos, casamentos, mortes e fugas; depois as redes seguem com o que ficou. Cada capítulo usa um pouco do seu limite do Claude. Eu só fixei a física: fome, sono, tempo, terra e o que é possível fazer. Um dia vale 2 anos de vida, e em 16× os balões somem.</p>
 </main>
 <script>
 {
@@ -95,198 +108,290 @@ function path(sx,sy,gx,gy){const s=sy*W+sx,g=gy*W+gx,from=new Int16Array(W*H).fi
   if(from[g]<0)return[];const r=[];for(let c=g;c!=s;c=from[c])r.unshift([c%W,c/W|0]);return r}
 function near(x,y,r){for(let i=0;i<40;i++){const a=x+ri(2*r+1)-r,b=y+ri(2*r+1)-r;if(free(a,b)&&!A.some(o=>Math.hypot(o.x-a,o.y-b)<.8))return[a,b]}return[x,y]}
 
-const F=['trigo','cenoura','abóbora'],BASE=[3,2,5],FOOD=[24,16,38],GROW=[80,50,125],YIELD=[2.5,2.6,2.5],LIFE=6;
-const M={oi:20,sim:21,nao:22,valeu:23,comida:24,moeda:25,terra:26,trabalho:27,g:28},NM=31,ACT=['saudação','sim','não','agradecer','comida','moeda','terra','trabalho',...F];
-const thing=m=>m<10?L[m][0]:m<20?P[m-10][0]:ACT[m-20],the=m=>m<10?L[m][1]+' '+L[m][0]:P[m-10][0];
+const MAX=24,F=['trigo','cenoura','abóbora'],BASE=[3,2,5],FOOD=[24,16,38],GROW=[80,50,125],YIELD=[3.2,3.3,3.2],LIFE=5,CAP=16;
+const M={oi:20,sim:21,nao:22,valeu:23,comida:24,moeda:25,terra:26,trabalho:27,g:28},NM=31+MAX-10,ACT=['saudação','sim','não','agradecer','comida','moeda','terra','trabalho',...F];
+const pm=i=>i<10?10+i:21+i,thing=m=>m<10?L[m][0]:m<20?P[m-10][0]:m<31?ACT[m-20]:(P[m-21]||['?'])[0],the=m=>m<10?L[m][1]+' '+L[m][0]:thing(m);
 const qt=(g,n)=>g==0?n+(n>1?' sacos':' saco')+' de trigo':n+' '+F[g]+(n>1?'s':''),mo=n=>n+(n==1?' moeda':' moedas');
-const DAY=300,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),hour=()=>(6+t/DAY*24)%24,day=()=>1+Math.floor((6+t/DAY*24)/24),night=()=>hour()<5||hour()>21;
-let A,aff,met,cool,log,st,t,plots,mk,debts,hist,sky,tax=0,sel=0,speed=1,run=true,ver=0;
-const BAN=new Set(['teta','tetu','nazi','mula','mole','luta','tara','tolo','tola','lula','rato','rata','mono','rola','nulo','lixo']);
-function invent(a){for(;;){const s=()=>pick('lmntzvrd')+pick('aeiou'),w=s()+s()+(R()<.2?s():'');if(!BAN.has(w)&&!a.v.some(l=>l.includes(w)))return w}}
+const DAY=300,ANO=2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),hour=()=>(6+t/DAY*24)%24,day=()=>1+Math.floor((6+t/DAY*24)/24);
+const P0=P.map(p=>[...p]),SH=['#b8e04a','#7a3b1d','#5ad0f0','#e6a4ff','#a8203a','#1e5a3a','#ffd9a0','#4a4ae0','#c0b020','#ff6f61','#9ad8b0','#6a5acd','#d08a60','#e8e8ff'];
+let A,aff,met,cool,log,st,t,plots,mk,debts,hist,sky,mortos,ideias,cron,uid,tax=0,sel=0,speed=1,run=true,ver=0,sonho=false;
+
+// ---------- rede neural (escrita do zero: relu, saída linear, Adam) ----------
+class Net{
+  constructor(sz,W){this.sz=sz;this.n=0;this.W=[];this.G=[];this.m=[];this.v=[];this.a=sz.map(n=>new Float32Array(n));this.d=sz.map(n=>new Float32Array(n));
+    for(let l=0;l+1<sz.length;l++){const k=(sz[l]+1)*sz[l+1],w=new Float32Array(k);if(W)w.set(W[l]);else{const s=Math.sqrt(2/sz[l])*(l+2==sz.length?.2:1);for(let i=0;i<k;i++)w[i]=(R()+R()+R()-1.5)*s*1.2}this.W.push(w);this.G.push(new Float32Array(k));this.m.push(new Float32Array(k));this.v.push(new Float32Array(k))}}
+  f(x){const a=this.a;a[0].set(x);for(let l=0;l<this.W.length;l++){const w=this.W[l],I=a[l],O=a[l+1],n=I.length,last=l==this.W.length-1;for(let j=0,p=0;j<O.length;j++){let s=0;for(let i=0;i<n;i++)s+=w[p++]*I[i];s+=w[p++];O[j]=last||s>0?s:s*.05}}return a[a.length-1]}
+  b(k,e){const L_=this.W.length,d=this.d;d[L_].fill(0);d[L_][k]=cl(e,-2,2);for(let l=L_-1;l>=0;l--){const w=this.W[l],G=this.G[l],I=this.a[l],D=d[l+1],B=d[l],n=I.length;B.fill(0);for(let j=0;j<D.length;j++){const g=D[j];if(!g)continue;let p=j*(n+1);for(let i=0;i<n;i++,p++){G[p]+=g*I[i];B[i]+=g*w[p]}G[p]+=g}if(l)for(let i=0;i<n;i++)if(I[i]<=0)B[i]*=.05}}
+  step(lr,c){this.n++;const q1=1-Math.pow(.9,this.n),q2=1-Math.pow(.999,this.n);for(let l=0;l<this.W.length;l++){const w=this.W[l],G=this.G[l],m=this.m[l],v=this.v[l];for(let i=0;i<w.length;i++){const g=G[i]/c;G[i]=0;m[i]=.9*m[i]+.1*g;v[i]=.999*v[i]+.001*g*g;w[i]-=lr*(m[i]/q1)/(Math.sqrt(v[i]/q2)+1e-6)}}}
+  copy(mut=0){const n=new Net(this.sz,this.W);if(mut)n.W.forEach(w=>{for(let i=0;i<w.length;i++)w[i]+=(R()+R()-1)*mut});return n}
+}
+const AC=['comer','dormir','plantar trigo','plantar cenoura','plantar abóbora','regar','colher','vender no mercado','comprar comida','trabalhar por diária','conversar','oferecer comida à venda','dar comida','pedir ajuda','contratar alguém','pedir crédito','comprar terra','comprar ferramenta','passear','pagar dívida','casar','ter um filho','separar','atravessar a borda'];
+const OF=['conversar','vender','dar','pedir','contratar','credito','terra','casar','filho','parar'];
+const IN=36,brain=()=>({q:new Net([IN,32,24,AC.length]),o:new Net([19,16,1]),r:new Net([17,14,2]),xp:0,err:1});
+const child=b=>({q:b.q.copy(.008),o:b.o.copy(.008),r:b.r.copy(.008),xp:Math.round(b.xp*.6),err:b.err});
+
+// ---------- língua ----------
+const BAN=new Set(['teta','tetu','nazi','mula','mole','luta','tara','tolo','tola','lula','rato','rata','mono','rola','nulo','lixo','nada']);
+const syl=()=>pick('lmntzvrd')+pick('aeiou');
+function invent(a){for(;;){const w=syl()+syl()+(R()<.2?syl():'');if(!BAN.has(w)&&!a.v.some(l=>l.includes(w)))return w}}
 function word(a,m){if(!a.v[m].length)a.v[m].push(invent(a));return pick(a.v[m])}
-const hears=(a,w,lo,hi)=>{for(let m=lo;m<hi;m++)if(a.v[m].includes(w))return m;return -1};
-const k2=(i,j)=>i<j?i*N+j:j*N+i,af=(a,b)=>aff[k2(a.i,b.i)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function feel(a,b,d){const k=k2(a.i,b.i),v=aff[k];aff[k]=v+(d>0?d*(1-v):d*(1+v))}
-const joy=(a,d)=>a.hu=cl(a.hu+d,0,100);
-function say(a,w,g,c,d){a.b={w,g,c,t:d}}
-function put(k,l){const e={k,l,t};log.unshift(e);if(log.length>45)log.pop();ver++;return e}
-const fact=(a,txt,c='')=>put('fat',[[a.i,'',txt,c]]);
+const k2=(i,j)=>i<j?i*MAX+j:j*MAX+i,af=(a,b)=>aff[k2(a.i,b.i)],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function feel(a,b,d){const k=k2(a.i,b.i),v=aff[k];aff[k]=cl(v+(d>0?d*(1-v):d*(1+v)),-1,1)}
+const joy=(a,d)=>a.hu=cl(a.hu+d,0,100),name=a=>P[a.i][0];
+const say=(a,w,g,c,d)=>{a.b={w,g,c,t:d}};
+function put(k,l){const e={k,l,t};if(sonho)return e;log.unshift(e);if(log.length>60)log.pop();ver++;return e}
+const fact=(a,txt,c='')=>put('fat',[[a.i,'',txt,c]]),vida=(a,txt,c='')=>put('vid',[[a?a.i:-1,'',txt,c]]);
 function score(ok){st.talks++;st.win.push(ok?1:0);if(st.win.length>60)st.win.shift()}
-// ---- economia ----
+
+// ---------- mundo ----------
+const V=()=>A.filter(a=>a.vivo),here=()=>A.filter(a=>a.vivo&&!a.fora);
 const price=g=>Math.max(1,Math.round(BASE[g]*cl(Math.sqrt(8/(mk.s[g]+2)),.4,2.5))),bid=g=>Math.max(1,Math.floor(price(g)*.75));
-const landP=()=>26+5*(plots.filter(p=>p.o>=0).length-10);
-const mine=a=>plots.filter(p=>p.o==a.i),stock=a=>a.s[0]+a.s[1]+a.s[2],spare=a=>Math.max(0,stock(a)-3),most=a=>a.s.indexOf(Math.max(...a.s));
+const landP=()=>26+5*Math.max(0,plots.filter(p=>p.o>=0).length-10),toolP=a=>16+a.tl*12;
+const mine=a=>plots.filter(p=>p.o==a.i),stock=a=>a.s[0]+a.s[1]+a.s[2],most=a=>a.s.indexOf(Math.max(...a.s)),adult=a=>a.id>=18;
 const owes=a=>debts.reduce((s,d)=>s+(d.f==a.i?d.v:0),0);
 const worth=a=>a.m+a.s.reduce((s,n,g)=>s+n*bid(g),0)+mine(a).length*landP()+debts.reduce((s,d)=>s+(d.t==a.i?d.v:d.f==a.i?-d.v:0),0);
-const gini=()=>{const w=A.map(a=>Math.max(0,worth(a))).sort((a,b)=>a-b),s=w.reduce((a,b)=>a+b,0);return s?w.reduce((z,v,i)=>z+(2*i-N+1)*v,0)/(N*s):0};
+const gini=()=>{const w=V().filter(adult).map(a=>Math.max(0,worth(a))).sort((a,b)=>a-b),n=w.length,s=w.reduce((a,b)=>a+b,0);return s?w.reduce((z,v,i)=>z+(2*i-n+1)*v,0)/(n*s):0};
 const money=()=>mk.m+A.reduce((s,a)=>s+a.m+(a.job?a.job.w:0),0);
+const bem=a=>(a.sa+a.fo+a.en+a.hu)/4,bemG=()=>{const v=V();return v.length?v.reduce((s,a)=>s+bem(a),0)/v.length:0};
 function pay(a,b,n){n=Math.min(a.m,Math.max(0,Math.round(n)));a.m-=n;b.m+=n;if(n){b.fx=1.2;st.vol+=n}return n}
-function agent(i){return{i,x:0,y:0,dir:0,mode:'idle',w:R()*2,p:[],act:'olhando em volta',v:Array.from({length:NM},()=>[]),b:null,f:0,tk:-1,it:null,job:null,fx:0,
-  sa:100,fo:60+R()*40,en:70+R()*30,hu:60,m:25,tl:0,s:[1,2,0],
-  tr:{amb:R(),gen:R(),soc:R(),pac:R()},sk:{pl:.1+R()*.3,ng:.1+R()*.3}}}
-function reset(){A=[];aff=Array(N*N).fill(0);met=Array(N*N).fill(0);cool=Array(N*N).fill(0);log=[];debts=[];hist=[];st={talks:0,win:[],deals:0,jobs:0,vol:0,faint:0,loans:0,land:0,alms:0};t=20;sky=0;mk={m:150,s:[6,6,4]};
-  plots=PL.map((p,i)=>({x:p[0],y:p[1],o:-1,c:-1,g:0,wet:false,busy:-1,q:.55+R()*.9}));
-  for(let i=0;i<N;i++){const a=agent(i),p=near(14,10,8);a.x=p[0];a.y=p[1];A.push(a);plots[i<4?i:i<8?i+0:i].o=i}}
+const traits=()=>({amb:R(),gen:R(),soc:R(),pac:R(),cur:R()});
+function person(i,o={}){return{i,uid:uid++,vivo:true,fora:0,x:0,y:0,dir:0,mode:'idle',w:R()*2,p:[],act:'olhando em volta',v:Array.from({length:NM},()=>[]),b:null,f:0,tk:-1,it:null,job:null,fx:0,sc:null,
+  id:18+R()*18,cj:-1,pais:[],doe:0,luc:0,papel:'',quer:'',mem:[],sa:100,fo:60+R()*40,en:70+R()*30,hu:60,m:25,tl:0,s:[1,2,0],tr:traits(),sk:{pl:.1+R()*.3,ng:.1+R()*.3},
+  c:null,N:null,tr0:null,of:null,re:null,...o}}
+function reset(brains){P.length=0;P0.forEach(p=>P.push([...p]));A=[];uid=1;const z=()=>Array(MAX*MAX).fill(0);aff=z();met=z();cool=z();log=[];debts=[];hist=[];mortos=[];ideias=[];cron=[];
+  st={talks:0,win:[],deals:0,jobs:0,vol:0,cas:0,nas:0,mor:0,cap:0,sai:0};t=20;sky=0;mk={m:150,s:[6,6,4]};
+  plots=PL.map((p,i)=>({x:p[0],y:p[1],o:i<10?i:-1,c:-1,g:0,wet:false,busy:-1,q:.6+R()*.8}));
+  for(let i=0;i<10;i++){const a=person(i),p=near(14,10,8);a.x=p[0];a.y=p[1];a.N=brains?brains[i%brains.length].N:brain();if(brains)a.tr=brains[i%brains.length].tr;A.push(a)}}
 function go(a,x,y,act,then){a.p=path(Math.round(a.x),Math.round(a.y),x,y);a.mode='walk';a.act=act;a.then=then||null}
 function goPlace(a,m,act,then){go(a,...near(L[m][6],L[m][7],1),act,then)}
-function drop(a){if(a.tk>=0)plots[a.tk].busy=-1;a.tk=-1;a.it=null;a.then=null;a.done=null;a.zz=false;a.joint=false;a.p=[]}
-function idle(a,w=.5+R()){a.mode='idle';a.w=w;a.act='pensando no que fazer';a.then=null}
-function work(a,w,act,done){a.mode='work';a.w=w;a.act=act;a.done=done}
-function eat(a){let g=-1;for(let k=0;k<3;k++)if(a.s[k]&&(g<0||price(k)/FOOD[k]<price(g)/FOOD[g]))g=k;if(g<0)return false;a.s[g]--;a.fo=Math.min(100,a.fo+FOOD[g]);joy(a,3);work(a,1.4,'comendo '+F[g],null);return true}
-const need=p=>p.busy>=0?'':p.c<0?'plantar':p.g>=1?'colher':!p.wet?'regar':'';
-const field=(p)=>plots.indexOf(p);
-function farm(a,p,job){const k=need(p),own=A[p.o];p.busy=a.i;a.tk=field(p);
-  go(a,p.x+ri(2),p.y+ri(2),'indo '+k+(job?' para '+P[own.i][0]:''),()=>work(a,{plantar:5,regar:3,colher:5}[k]*(1.3-a.sk.pl*.5)*(1-a.tl*.12),{plantar:'plantando',regar:'regando',colher:'colhendo'}[k]+(job?' por salário':''),()=>{
-    p.busy=-1;a.tk=-1;a.en=Math.max(0,a.en-7);a.sk.pl=cl(a.sk.pl+.012*(1-a.sk.pl));
-    if(k=='plantar'){let b=0,bv=-1;for(let g=0;g<3;g++){const v=price(g)*YIELD[g]/(GROW[g]+30*(1.3-own.tr.pac))*(.6+R()*.8);if(v>bv)bv=v,b=g}p.c=b;p.g=0;p.wet=false}
-    else if(k=='regar')p.wet=true;
-    else{let n=YIELD[p.c]*p.q*(.8+a.sk.pl*.4)+own.tl*.6;n=Math.max(1,Math.floor(n+R()));own.s[p.c]+=n;fact(a,'colheu '+qt(p.c,n)+(job?' na terra de '+P[own.i][0]:''),'ok');p.c=-1;p.g=0;joy(a,4)}
-    if(job){a.m+=job.w;a.fx=1.2;st.vol+=job.w;a.job=null;st.jobs++;fact(a,'recebeu '+mo(job.w)+' de '+P[own.i][0]+' para '+k,'ok')}}))}
-function market(a,buy){goPlace(a,2,buy?'indo comprar comida':'indo vender a colheita',()=>work(a,2,buy?'comprando no mercado':'vendendo no mercado',()=>{
-  let c=0,l=[0,0,0];for(let n=0;n<(buy?4:30);n++){
-    if(buy){let g=-1;for(let k=0;k<3;k++)if(mk.s[k]&&price(k)<=a.m&&(g<0||price(k)/FOOD[k]<price(g)/FOOD[g]))g=k;if(g<0)break;const v=price(g);a.m-=v;mk.m+=v;mk.s[g]--;a.s[g]++;l[g]++;c+=v}
-    else{const g=most(a),v=bid(g);if(!spare(a)||mk.m<v)break;mk.m-=v;a.m+=v;a.s[g]--;mk.s[g]++;l[g]++;c+=v}}
-  if(!c){if(!buy)a.nosell=t+40;return}st.vol+=c;st.deals++;if(!buy){a.fx=1.2;joy(a,5)}a.sk.ng=cl(a.sk.ng+.01*(1-a.sk.ng));
-  fact(a,(buy?'comprou ':'vendeu ')+l.map((n,g)=>n?qt(g,n):0).filter(Boolean).join(', ')+' no mercado por '+mo(c),'ok')}))}
-function seek(a,o,it,act){a.it={...it,o:o.i,n:it.n||0};go(a,...near(Math.round(o.x),Math.round(o.y),1),act)}
-const best=(l,f)=>l.reduce((b,o)=>{const v=f(o);return v>b[1]?[o,v]:b},[null,-1e9])[0];
-const okc=(a,o)=>t>cool[k2(a.i,o.i)];
+function drop(a){if(a.tk>=0)plots[a.tk].busy=-1;a.tk=-1;a.it=null;a.then=null;a.done=null;a.zz=false;a.p=[]}
+function idle(a,w=.3+R()*.5){a.mode='idle';a.w=w;a.act='pensando';a.then=null}
+function work(a,w,act,done){a.mode='work';a.w=w;a.act=act;a.done=done||null}
+const fail=(a,txt)=>{a.err=1;work(a,1.6,'tentou '+txt+' e não deu')};
+const parents=a=>A.filter(o=>o.vivo&&a.pais.includes(o.uid)),kids=a=>A.filter(o=>o.vivo&&o.pais.includes(a.uid)),spouse=a=>a.cj>=0?A[a.cj]:null;
+const kin=(a,b)=>a.pais.includes(b.uid)||b.pais.includes(a.uid)||a.pais.some(u=>b.pais.includes(u));
+const canWed=(a,b)=>a!==b&&adult(a)&&adult(b)&&a.cj<0&&b.cj<0&&!kin(a,b);
+function wed(a,b){if(!canWed(a,b))return false;a.cj=b.i;b.cj=a.i;feel(a,b,.4);joy(a,8);joy(b,8);st.cas++;vida(a,'se casou com '+name(b),'ok');return true}
+function split(a){const b=spouse(a);if(!b)return false;a.cj=b.cj=-1;feel(a,b,-.4);joy(a,-28);joy(b,-28);vida(a,'se separou de '+name(b),'no');return true}
+function slot(){if(A.length<MAX)return A.length;let k=-1;for(const a of A)if(!a.vivo&&(k<0||a.fim<A[k].fim))k=a.i;return k}
+function enter(i,a,p){for(let j=0;j<MAX;j++){const k=k2(i,j);aff[k]=met[k]=cool[k]=0}for(const o of A)o.v[pm(i)]=[];P[i]=p;A[i]=a;ver++}
+function birth(a,b,nome){if(V().length>=CAP)return null;const i=slot();if(i<0)return null;const r=()=>R()<.5?a:b,mix=k=>cl((R()<.5?a:b).tr[k]+(R()-.5)*.25);
+  const c=person(i,{id:0,pais:[a.uid,b.uid],m:0,s:[0,0,0],fo:90,en:90,hu:80,tr:{amb:mix('amb'),gen:mix('gen'),soc:mix('soc'),pac:mix('pac'),cur:mix('cur')},sk:{pl:.05,ng:.05}});
+  c.N={...child(r().N),r:r().N.r.copy(.008)};const ref=a.fora?b:a,q=near(Math.round(ref.x),Math.round(ref.y),1);c.x=q[0];c.y=q[1];
+  let n=String(nome||'').trim().slice(0,16);if(!n||A.some(o=>o.vivo&&name(o)==n)){n=syl()+syl();n=n[0].toUpperCase()+n.slice(1)}
+  enter(i,c,[n,SH[i%SH.length],P[r().i][2],P[r().i][3]]);aff[k2(i,a.i)]=.7;aff[k2(i,b.i)]=.7;st.nas++;joy(a,20);joy(b,20);vida(c,`nasceu, de ${name(a)} e ${name(b)}`,'ok');return c}
+function die(a,causa,partiu){drop(a);if(a.job){const o=A[a.job.o];o.vivo?o.m+=a.job.w:mk.m+=a.job.w;a.job=null}
+  const h=spouse(a)||kids(a).sort((x,y)=>y.id-x.id)[0]||null;let ter=0;
+  if(h){h.m+=a.m;a.s.forEach((n,g)=>h.s[g]+=n);h.tl=Math.max(h.tl,a.tl)}else mk.m+=a.m;a.m=0;a.s=[0,0,0];
+  for(const p of plots)if(p.o==a.i){p.o=h?h.i:-1;ter++}
+  debts=debts.filter(d=>d.f!=a.i);for(const d of debts)if(d.t==a.i)d.t=h?h.i:-2;debts=debts.filter(d=>d.t>=0&&d.t!=d.f);
+  for(const o of A)if(o.vivo&&o.job&&o.job.o==a.i&&o!==a){mk.m+=o.job.w;o.job=null}
+  const s=spouse(a);if(s)s.cj=-1;a.cj=-1;for(const o of V())if(o!==a&&af(a,o)>.2){joy(o,-30*af(a,o));if(af(a,o)>.4)o.mem.push((partiu?'Vi partir ':'Perdi ')+name(a)+'.')}
+  a.vivo=false;a.fora=0;a.x=a.y=-99;a.fim=t;a.b=null;a.sc=null;st.mor++;mortos.unshift({n:name(a),c:P[a.i][1],id:Math.floor(a.id),causa,dia:day(),partiu:!!partiu});if(mortos.length>40)mortos.pop();
+  vida(a,`${partiu?'partiu para sempre':'morreu'} aos ${Math.floor(a.id)} anos: ${causa}${h?`. ${name(h)} herdou o que era seu`:''}`,'no');if(sel==a.i&&V().length)sel=V()[0].i}
+function leave(a,sec){go(a,15,H-1,'indo até a borda do mundo',()=>{a.fora=sec;a.mode='fora';a.act='fora da cidade, andando pela página';a.x=a.y=-99;a.luc=cl(a.luc+.2*(1-a.luc));st.sai++;vida(a,'atravessou a borda e saiu da realidade da cidade','')})}
+function comeback(a){if(!a.fora)return;a.fora=0;a.x=14+ri(2);a.y=H-1;idle(a);joy(a,8*a.tr.cur*(1-a.luc));a.en=Math.max(0,a.en-35);vida(a,'voltou de fora do mundo','ok')}
+
+// ---------- sentir: entrada da rede e bem-estar ----------
+const n1=v=>v/100;
+function sense(a){const my=mine(a),O=here().filter(o=>o!==a),s=spouse(a);let nd=30,hun=0,mf=0,b=0;for(const o of O){const d=dist(a,o);if(d<nd)nd=d;if(o.fo<35)hun++;const v=af(a,o);mf+=v;if(v>b)b=v}
+  const lp=landP(),h=hour()/24*Math.PI*2;return[n1(a.fo),a.fo<35?1:0,n1(a.en),n1(a.sa),n1(a.hu),Math.log1p(a.m)/5,Math.min(1,stock(a)/10),stock(a)?1:0,my.length/4,cl(my.filter(p=>p.c<0&&p.busy<0).length/2),cl(my.filter(p=>p.c>=0&&p.g<1&&!p.wet&&p.busy<0).length/2),cl(my.filter(p=>p.g>=1&&p.c>=0&&p.busy<0).length/2),a.tl/3,price(0)/8,price(1)/5,price(2)/12,mk.s[0]+mk.s[1]+mk.s[2]?1:0,Math.sin(h),Math.cos(h),sky==1?1:sky==2?-1:0,a.m>=lp?1:0,a.m>=toolP(a)?1:0,cl(owes(a)/20),O.length?mf/O.length:0,b,cl(nd/15),cl(hun/4),a.id/80,adult(a)?1:0,s?.5+af(a,s)/2:0,cl(kids(a).length/3),a.doe?1:0,a.tr.amb,a.tr.soc,a.tr.gen,a.tr.cur]}
+// o que cada corpo sente como bom ou ruim, com pesos que nascem com a pessoa
+function phi(a){const O=V().filter(o=>o!==a),s=spouse(a);let mf=0,emp=0,w=0;for(const o of O){const v=af(a,o);mf+=v;if(v>.1){emp+=v*n1(o.fo);w+=v}}
+  return -3.5*Math.pow(1-n1(a.fo),2)-1.6*Math.pow(1-n1(a.en),2)-3*(1-n1(a.sa))+1.4*n1(a.hu)+(.5+a.tr.amb*.9)*Math.log1p(Math.max(0,worth(a)))/2+(.4+a.tr.soc*1.2)*(O.length?mf/O.length:0)+(w?a.tr.gen*.8*emp/w:0)+(s?(.4+a.tr.soc*.6)*(.5+af(a,s)):0)+Math.min(3,kids(a).length)*(.5+a.tr.gen*.6)+a.tr.cur*.5*a.luc}
+const TW=130;let EPS=null,LR=.00015;
+function learn(a){const N=a.N,rep=N.rep||(N.rep=[]);if(rep.length<150||(N.xp%2))return;if(!N.tg||N.xp%60==0)N.tg=N.q.copy();let e=0;const B=20;
+  for(let k=0;k<B;k++){const x=rep[R()<.2?rep.length-1-ri(Math.min(20,rep.length)):ri(rep.length)];let y=x.r;if(x.n){const q=N.tg.f(x.n);let m=-1e9;for(const v of q)if(v>m)m=v;y+=x.g*m}const q=N.q.f(x.s)[x.a],d=q-y;e+=Math.abs(d);N.q.b(x.a,d)}
+  N.q.step(LR,B);N.err=N.err*.98+.02*e/B}
+const vmax=(N,s)=>{let m=-1e9;for(const v of N.q.f(s))if(v>m)m=v;return m};
+function settle(a,s2,end){const f=phi(a);if(a.tr0){const x=a.tr0,r=cl(f-x.f+(end||0)-(a.err?.08:0),-6,6),dt=t-x.t,g=Math.exp(-dt/TW);(a.N.rep||(a.N.rep=[])).push({s:x.s,a:x.a,r,n:end?null:s2,g});if(a.N.rep.length>1500)a.N.rep.shift();
+    if(a.of||a.re){const v2=end?0:g*vmax(a.N,s2),adv=r+v2-vmax(a.N,x.s);if(a.of){a.N.o.f(a.of);a.N.o.b(0,a.N.o.a[2][0]-adv);a.N.o.step(.002,1)}if(a.re){a.N.r.f(a.re.x);a.N.r.b(a.re.k,a.N.r.a[2][a.re.k]-adv);a.N.r.step(.002,1)}}
+    a.N.xp++;learn(a)}
+  a.of=a.re=null;a.err=0;return f}
+const eps=N=>EPS??.02+.4*Math.exp(-N.xp/500);
 function choose(a){
-  if(a.fo<58&&eat(a))return;
-  const O=A.filter(o=>o!==a),n=o=>P[o.i][0],my=mine(a),todo=my.filter(p=>need(p));
-  if(a.en<16||(night()&&a.en<65))return goPlace(a,pick([1,5,6]),'indo descansar',()=>{a.zz=true;work(a,16,'dormindo',()=>{a.zz=false;a.en=Math.min(100,a.en+75);joy(a,5)})});
-  const ripe=todo.find(p=>p.g>=1);
-  if(a.fo<45){
-    if([0,1,2].some(g=>mk.s[g]&&price(g)<=a.m))return market(a,true);
-    if(ripe)return farm(a,ripe);
-    const s=best(O.filter(o=>spare(o)&&okc(a,o)),o=>af(a,o)*8-dist(a,o));
-    if(s&&a.m>1)return seek(a,s,{k:'buy'},'indo comprar comida de '+n(s));
-    const c=best(O.filter(o=>o.m>13&&okc(a,o)),o=>af(a,o)*8-dist(a,o)*.5);
-    if(c&&owes(a)<15&&R()<.6)return seek(a,c,{k:'loan',v:6},'indo pedir empréstimo a '+n(c));
-    if(s)return seek(a,s,{k:'beg'},'indo pedir comida a '+n(s))}
-  if(a.job){const p=plots[a.job.p];if(p.o==a.job.o&&need(p))return farm(a,p,a.job);const o=A[a.job.o];o.m+=a.job.w;a.job=null}
-  const poor=O.filter(o=>!o.job&&o.mode!='work'&&okc(a,o)&&o.en>25);
-  if(todo.length>1&&a.m>14&&R()<.35+a.tr.amb*.4){const w=best(poor,o=>af(a,o)*10-o.m*.3-dist(a,o)*.5);if(w)return seek(a,w,{k:'hire'},'indo oferecer trabalho a '+n(w))}
-  if(todo.length&&a.en>18)return farm(a,ripe||todo[0]);
-  const d=debts.find(d=>d.f==a.i&&a.m>d.v+6);if(d)return seek(a,A[d.t],{k:'pay'},'indo pagar '+P[d.t][0]);
-  if(spare(a)>2+a.tr.pac*4){const b=best(O.filter(o=>o.m>4&&stock(o)<3&&okc(a,o)),o=>af(a,o)*8-o.fo*.1-dist(a,o)*.5);
-    if(b&&R()<.35+a.sk.ng*.5)return seek(a,b,{k:'sell'},'indo vender para '+n(b));if(!(a.nosell>t))return market(a,false)}
-  if(a.tl<3&&my.length&&a.m>16+a.tl*12+LIFE+(1-a.tr.amb)*14&&R()<.6)return goPlace(a,0,'indo comprar ferramenta',()=>work(a,2,'escolhendo uma ferramenta',()=>{const v=16+a.tl*12;if(a.m>=v){a.m-=v;mk.m+=v;a.tl++;st.vol+=v;st.deals++;joy(a,8);fact(a,'investiu '+mo(v)+' em uma ferramenta nova','ok')}}));
-  const lp=landP();
-  if(a.m>lp+6+(1-a.tr.amb)*25){const f=plots.find(p=>p.o<0);
-    if(f)return go(a,f.x,f.y,'indo comprar um lote',()=>work(a,2,'medindo a terra',()=>{const v=landP();if(f.o<0&&a.m>=v){a.m-=v;mk.m+=v;f.o=a.i;st.vol+=v;st.deals++;joy(a,15);fact(a,'comprou um lote da cidade por '+mo(v),'ok')}}));
-    const s=best(O.filter(o=>mine(o).length&&okc(a,o)),o=>af(a,o)*5-o.m);if(s&&R()<a.tr.amb)return seek(a,s,{k:'land'},'indo propor compra de terra a '+n(s))}
-  if(a.tr.amb>.45&&my.length&&!owes(a)&&a.m>lp*.55&&a.m<lp+6&&R()<.35){const c=best(O.filter(o=>o.m>28&&okc(a,o)),o=>af(a,o)*8+o.m*.1);if(c)return seek(a,c,{k:'loan',v:12,inv:1},'indo pedir crédito para investir a '+n(c))}
-  if(a.m<9&&a.en>25&&mk.m>25&&R()<.6)return goPlace(a,pick([4,8,6,3]),'indo trabalhar para a cidade',()=>work(a,9,'varrendo a rua por diária',()=>{const v=Math.min(5,mk.m);mk.m-=v;a.m+=v;a.fx=1.2;a.en=Math.max(0,a.en-6);st.jobs++;fact(a,'ganhou '+mo(v)+' de diária da cidade','ok')}));
-  if(a.fo<20&&R()<.5){const s=best(O.filter(o=>stock(o)),o=>af(a,o)*8-dist(a,o));if(s)return seek(a,s,{k:'beg'},'indo pedir comida a '+n(s))}
-  // tempo livre
-  const r=R();
-  if(r<.35+a.tr.soc*.4){let s=0;const w=O.map(o=>s+=Math.exp(3*af(a,o))*(okc(a,o)?1:.1)),z=R()*s,o=O[w.findIndex(v=>v>=z)];
-    if(af(a,o)>.15&&a.v[10+o.i].length&&R()<.25)return shout(a,o);
-    go(a,...near(Math.round(o.x),Math.round(o.y),1),'indo ver '+n(o))}
-  else if(r<.9){const m=ri(10);goPlace(a,m,'andando até '+the(m))}else a.w=2;
-}
-function shout(a,o){const w=word(a,10+o.i);say(a,w+'!','Ei, '+P[o.i][0]+'!','',2.6);a.mode='idle';a.w=5;a.act='chamando '+P[o.i][0];let c=false;
-  for(const h of A)if(h!==a&&(h.mode=='idle')&&!h.joint&&dist(h,a)<15&&h.v[10+h.i].includes(w)){go(h,...near(Math.round(a.x),Math.round(a.y),1),'atendendo ao chamado de '+P[a.i][0]);if(h===o)c=true}
-  put('soc',[[a.i,w,'Ei, '+P[o.i][0]+', vem cá!',''],[o.i,'',c?'foi ver o que era':'não respondeu ao chamado',c?'ok':'no']])}
-// ---- diálogos ----
-const TALK={
- oi:{f:['Que bom te ver, {n}!','{n}! Estava pensando em você.','Olha quem apareceu! Tudo bem, {n}?','Chega mais, {n}!'],m:['Oi, {n}.','Bom te encontrar, {n}.','E aí, {n}, tudo certo?','Opa, {n}.'],b:['Ah. É você, {n}.','{n}. O que foi agora?','Fala logo, {n}.']},
- re:{f:['Oi, {n}! Que alegria.','Tudo ótimo agora!','Oi! Senti sua falta.'],m:['Oi, {n}.','Tudo indo.','Opa, tudo certo.'],b:['Hum. Oi.','Estou com pressa.','Seja breve.']}};
-// condição, falas [quem, significado, frases] e respostas boas/ruins
-const PAPO=[
- [a=>a.fo<45,'comida',['Minha barriga está roncando.','Faz tempo que não como direito.','Sem colheita, a fome aperta.'],['Aguenta firme, a colheita vem.','Sei bem como é.'],['Então plante mais.','Cada um com a sua fome.']],
- [a=>a.fo>85,'comida',['Hoje comi muito bem!','Barriga cheia muda o dia.'],['Dá para ver no seu rosto!','Fico feliz por você.'],['Que bom para você...','E nem me chamou?']],
- [a=>a.en<35,'trabalho',['Estou sem forças, trabalhei demais.','Minhas costas pedem descanso.'],['Descansa um pouco à sombra do carvalho.','A terra espera, vai dormir.'],['Descanso não enche o celeiro.','Eu trabalho o dobro.']],
- [a=>a.m>45,'moeda',['Estou juntando um bom dinheiro.','Dinheiro parado não rende. Quero investir.','Olha quantas moedas!'],['Você fez por merecer.','Me ensina como faz?'],['Dinheiro não é tudo.','Às custas de quem?']],
- [a=>a.m<8,'moeda',['Estou quase sem moedas.','Tudo custa caro nesta cidade.'],['Vai melhorar. Tem trabalho por aí.','Já passei por isso.'],['Gaste menos.','O mercado não tem pena.']],
- [a=>mine(a).length>2,'terra',['Já cuido de {l} lotes, preciso de gente.','Quem tem terra tem futuro.'],['Você pensa grande!','Se precisar de braços, me chama.'],['Você quer a cidade inteira?','Terra demais para uma pessoa só.']],
- [a=>!mine(a).length,'terra',['Um dia vou ter a minha terra.','Sem terra, só me resta trabalhar para os outros.'],['Junta dinheiro que você consegue.','Torço por você.'],['Terra é para quem pode pagar.','Boa sorte com isso.']],
- [a=>mine(a).some(p=>p.c>=0&&p.g<1),'terra',['Minha plantação está crescendo bonita.','Mais um pouco e eu colho.','Reguei tudo hoje cedo.'],['Que boa notícia!','Guarda um pouco para mim!'],['Vamos ver se vinga.','A minha está melhor.']],
- [()=>sky==1,'terra',['Essa chuva é ouro para a lavoura.','Bendita chuva!'],['Vai ser uma bela colheita.','Eu também gosto.'],['Só me molha.','Ruim para caminhar.']],
- [()=>sky==2,'terra',['Essa seca vai encarecer a comida.','A terra está rachando.'],['Vamos ter de poupar.','Logo chove, confia.'],['Quem guardou, lucra.','Eu avisei para estocar.']],
- [()=>night(),'oi',['Que noite bonita.','As luzes do farol me acalmam.'],['Verdade, dá paz.','Fica mais um pouco comigo.'],['Prefiro dormir.','Está tarde para conversa.']],
- [()=>price(0)>3,'moeda',['O trigo está caro, viu?','Com trigo a {pt}, vale plantar.'],['Vou plantar também!','Boa dica.'],['Agora todo mundo vai plantar.','Eu já sabia.']],
- [()=>price(0)<3,'moeda',['O trigo está barato demais.','Trigo a {pt} mal paga o trabalho.'],['Melhor plantar outra coisa.','Vamos esperar subir.'],['Bom para quem compra.','Azar de quem vende.']],
- [a=>a.tr.amb>.6,'trabalho',['Ainda vou ter a maior fazenda daqui.','Trabalho hoje para lucrar amanhã.'],['Gosto da sua vontade.','Vamos crescer juntos!'],['Sonha baixo.','Ganância tem preço.']],
- [a=>a.tr.gen>.6,'comida',['Ninguém devia passar fome aqui.','Se faltar comida, me procura.'],['Você tem bom coração.','Vou lembrar disso.'],['Bondade não paga conta.','Vão se aproveitar de você.']],
- [a=>a.tr.amb<.4,'oi',['Eu só quero uma vida tranquila.','Olhar o lago vale mais que moeda.'],['Isso é sabedoria.','Vamos lá juntos um dia.'],['Tranquilidade não enche barriga.','Falta ambição.']],
- [()=>true,'trabalho',['O que você anda fazendo?','Muito trabalho por aí?'],['Um pouco de tudo: planto, vendo, caminho.','Tentando melhorar de vida.'],['Nada que te interesse.','Cuidando da minha vida.']],
- [()=>true,'oi',['Por que o moinho nunca para?','Você já ficou parado na ponte olhando a água?'],['Sempre me pergunto isso!','Adoro fazer isso.'],['Que pergunta estranha.','Tenho mais o que fazer.']]];
-const fill=(s,a,b)=>s.replace('{n}',P[b.i][0]).replace('{l}',mine(a).length).replace('{pt}',mo(price(0)));
-const tone=(a,b)=>af(a,b)>.25?'f':af(a,b)<-.12?'b':'m';
-function* fala(C,s,h,m,txt,c=''){const w=word(s,m),d=1.5+txt.length*.028;h.b=null;say(s,w,txt,c,d+.3);C.l.push([s.i,w,txt,c]);ver++;
-  const ok=h.v[m].includes(w),old=h.v[m][0];score(ok);
-  if(ok){s.v[m]=[w];h.v[m]=[w];feel(s,h,.025)}else{h.v[m].push(w);if(h.v[m].length>5)h.v[m].splice(0,1);feel(s,h,old?-.02:-.005)}
-  yield d;if(!ok&&R()<.3){const x=old?'Como? Eu digo “'+old+'”.':'Não conheço essa palavra.';s.b=null;say(h,old||'?',x,'no',1.7);C.l.push([h.i,old||'',x,'no']);ver++;yield 1.6}return ok}
-function* greet(C,a,b){yield* fala(C,a,b,M.oi,fill(pick(TALK.oi[tone(a,b)]),a,b));if(R()<.7)yield* fala(C,b,a,M.oi,fill(pick(TALK.re[tone(b,a)]),b,a))}
-const nice=(a,b)=>R()<.5+af(a,b)*.4+(a.tr.gen-.5)*.5+(a.hu-50)/250;
-const D={
-*soc(C,a,b){yield* greet(C,a,b);for(let n=1+ri(2);n--;){const [s,h]=R()<.5?[a,b]:[b,a],r=R();
-  if(r<.5){const o=pick(PAPO.filter(p=>p[0](s))),ok=nice(h,s);yield* fala(C,s,h,M[o[1]],fill(pick(o[2]),s,h));yield* fala(C,h,s,ok?M.sim:M.nao,pick(o[ok?3:4]),ok?'ok':'no');feel(s,h,ok?.06:-.05);joy(s,ok?5:-4)}
-  else if(r<.7){const x=pick(A.filter(o=>o!==a&&o!==b)),v=af(s,x),g=v>0;yield* fala(C,s,h,10+x.i,g?pick(['{x} é gente de confiança.','Gosto de fazer negócio com {x}.','{x} me ajudou outro dia.']).replace('{x}',P[x.i][0]):pick(['Não confio em {x}.','{x} e eu não nos entendemos.','Cuidado ao negociar com {x}.']).replace('{x}',P[x.i][0]));
-    const y=(af(h,x)>0)==g;yield* fala(C,h,s,y?M.sim:M.nao,y?pick(['Penso igual.','Também acho.']):pick(['Comigo é diferente.','Não vejo assim.']),y?'ok':'no');feel(h,x,g?.05:-.05);feel(s,h,y?.05:-.03)}
-  else{const see=[];for(let m=0;m<10;m++)if(Math.hypot(L[m][6]-s.x,L[m][7]-s.y)<7)see.push(m);see.push(10+h.i,10+s.i);const m=pick(see);
-    yield* fala(C,s,h,m,m==10+h.i?'Para mim, você se chama assim.':m==10+s.i?'Eu me chamo assim.':pick(['Olha '+the(m)+'!','Está vendo '+the(m)+'?','Gosto de ficar perto d'+the(m)+'.']))}}
-  if(R()<.22&&a.fo>50&&b.fo>50){const m=ri(10),w=word(a,m),g=hears(b,w,0,10);yield* fala(C,a,b,m,'Vamos até '+the(m)+'?');
-    if(g>=0){yield* fala(C,b,a,M.sim,'Vamos!','ok');C.end=()=>{let k=0;for(const [u,o,q] of[[a,b,m],[b,a,g]]){u.joint=true;goPlace(u,q,(m==g?'passeando com ':'procurando ')+P[o.i][0]+' em: '+thing(q),()=>{idle(u,4);if(++k==2){a.joint=b.joint=false;feel(a,b,m==g?.12:-.08);joy(a,m==g?10:-6);joy(b,m==g?10:-6);fact(a,m==g?'e '+P[b.i][0]+' chegaram juntos: '+thing(m):'esperou em: '+thing(m)+'. '+P[b.i][0]+' entendeu '+thing(g),m==g?'ok':'no')}})}}}
-    else yield* fala(C,b,a,M.nao,'Não sei onde é isso.','no')}
-  else if(R()<.5)yield* fala(C,b,a,M.valeu,pick(['Bom conversar com você.','Até mais!','Preciso ir, a terra chama.']))},
-*sell(C,a,b){yield* trade(C,a,b,a)},*buy(C,a,b){yield* trade(C,b,a,a)},
-*hire(C,a,b){const p=mine(a).find(p=>need(p));yield* greet(C,a,b);if(!p||a.m<4||b.job)return;const k=need(p);let w=cl(Math.round(2+a.tr.gen*2+(k=='colher'?1:0)),2,a.m);
-  yield* fala(C,a,b,M.trabalho,`Preciso de alguém para ${k} no meu lote. Pago ${mo(w)}.`);
-  const min=b.m<8?2:2+b.tr.amb*4+b.m*.03;
-  if(w<min){yield* fala(C,b,a,M.moeda,`Por menos de ${mo(Math.ceil(min))} eu não vou.`,'no');if(Math.ceil(min)<=Math.min(a.m,3+a.tr.gen*4)){w=Math.ceil(min);yield* fala(C,a,b,M.sim,pick(['Está bem, você venceu.','Fechado, mas capricha.']),'ok')}else{yield* fala(C,a,b,M.nao,pick(['Caro demais. Deixa para lá.','Por esse valor eu mesmo faço.']).replace('eu mesmo faço','faço eu'),'no');feel(a,b,-.05);return}}
-  else yield* fala(C,b,a,M.sim,pick(['Aceito! Já estou indo.','Combinado, preciso do dinheiro.','Pode contar comigo.']),'ok');
-  if(a.m>=w&&p.busy<0&&need(p)){a.m-=w;b.job={p:field(p),o:a.i,w};feel(a,b,.08);st.deals++}},
-*loan(C,a,b,it){const v=it.v;yield* greet(C,a,b);yield* fala(C,a,b,M.moeda,it.inv?pick([`Quero comprar terra. Me empresta ${v} moedas?`,`Com mais ${v} moedas eu dobro minha lavoura. Topa?`]):pick([`Preciso de ${v} moedas para comer. Me empresta?`,`A colheita falhou. Pode me emprestar ${v} moedas?`]));
-  if(b.m>=v+6&&R()<.35+b.tr.gen*.4+b.tr.amb*.2+af(a,b)*.5){const j=Math.round(1+(1-b.tr.gen)*4);yield* fala(C,b,a,M.sim,`Empresto, mas você devolve ${v+j}.`,'ok');yield* fala(C,a,b,M.valeu,pick(['Combinado. Você salvou meu dia.','Vou pagar, prometo.']),'ok');if(b.m<v)return;pay(b,a,v);debts.push({f:a.i,t:b.i,v:v+j,at:t+DAY});feel(a,b,.12);st.deals++;st.loans++}
-  else{yield* fala(C,b,a,M.nao,pick(['Não posso arriscar meu dinheiro.','Negócio é negócio. Não dá.','Agora não.']),'no');feel(a,b,-.1);joy(a,-8)}},
-*beg(C,a,b){yield* fala(C,a,b,M.comida,pick(['Estou com muita fome. Tem algo para me dar?','Me ajuda com um pouco de comida?']));
-  if(stock(b)&&R()<b.tr.gen*.8+af(a,b)*.4+.1){const g=most(b);yield* fala(C,b,a,M.g+g,`Toma, ${qt(g,1)}. Come devagar.`,'ok');if(b.s[g]){b.s[g]--;a.s[g]++;st.alms++}yield* fala(C,a,b,M.valeu,pick(['Nunca vou esquecer isso.','Valeu de coração.']),'ok');feel(a,b,.25);joy(a,12);joy(b,6)}
-  else{yield* fala(C,b,a,M.nao,pick(['Quem não trabalha não come.','Isso eu vendo, não dou.','Mal tenho para mim.']),'no');feel(a,b,-.12);joy(a,-10)}},
-*pay(C,a,b){const d=debts.find(d=>d.f==a.i&&d.t==b.i);if(!d)return;const v=Math.min(d.v,a.m);if(!v){yield* fala(C,b,a,M.moeda,'E o meu dinheiro?');yield* fala(C,a,b,M.nao,'Ainda não tenho nada.','no');d.at=t+DAY/2;feel(a,b,-.12);return}
-  yield* fala(C,a,b,M.moeda,v==d.v?`Vim pagar o que devo: ${mo(v)}.`:`Só tenho ${mo(v)} agora.`,'ok');d.v-=pay(a,b,v);if(d.v<=0){debts=debts.filter(x=>x!==d);feel(a,b,.12);yield* fala(C,b,a,M.valeu,pick(['Conta certa. Palavra é tudo.','Pode pedir de novo quando precisar.']),'ok')}else{d.at=t+DAY/2;yield* fala(C,b,a,M.moeda,`Ainda faltam ${d.v}.`,'no')}},
-*land(C,a,b){const p=mine(b)[0];yield* greet(C,a,b);if(!p)return;const v=Math.round(landP()*(.8+a.tr.amb*.4));if(a.m<v)return;yield* fala(C,a,b,M.terra,`Quero comprar um lote seu. Ofereço ${mo(v)}.`);
-  if(R()<(b.m<10?.6:.1)+(mine(b).length>1?.15:0)-b.tr.amb*.25-Math.max(0,-af(a,b))*.3){yield* fala(C,b,a,M.sim,pick(['Preciso do dinheiro. É seu.','Fechado. Cuida bem da terra.']),'ok');if(p.o==b.i&&a.m>=v){pay(a,b,v);p.o=a.i;st.deals++;st.land++;fact(a,`comprou a terra de ${P[b.i][0]} por ${mo(v)}`,'ok')}yield* fala(C,a,b,M.valeu,'Bom negócio para nós dois.','ok')}
-  else{yield* fala(C,b,a,M.nao,pick(['Minha terra não está à venda.','Sem terra eu não sou nada.','Nem pelo dobro.']),'no');feel(a,b,-.03)}}};
-function* trade(C,s,b,first){yield* greet(C,first,first===s?b:s);const g=most(s),q=Math.min(spare(s),4,Math.max(1,Math.ceil((110-b.fo)/FOOD[g])));if(!q)return void(yield* fala(C,s,b,M.nao,'Não tenho nada sobrando.','no'));
-  const v=price(g)*q,max=Math.min(b.m,v*(.9+(100-b.fo)/160+Math.max(0,af(s,b))*.15)),min=v*(.72+s.tr.amb*.2-Math.max(0,af(s,b))*.15);let o=Math.max(1,Math.round(v*(1.05+s.sk.ng*.3)));
-  if(first===b)yield* fala(C,b,s,M.comida,pick(['Você tem comida para vender?','Quero comprar da sua colheita.']));
-  const ok=yield* fala(C,s,b,M.g+g,pick([`Tenho ${qt(g,q)}. Faço por ${mo(o)}.`,`${qt(g,q)}, tudo fresco! ${mo(o)}.`]));if(!ok)yield* fala(C,s,b,M.g+g,'Isto aqui, olha. É '+F[g]+'.');
-  let deal=o<=max;
-  if(!deal){const c=Math.max(1,Math.min(b.m,Math.round(v*(.85-b.sk.ng*.2))));yield* fala(C,b,s,M.moeda,pick([`Está caro. Pago ${c}.`,`Que tal ${mo(c)}?`]));
-    if(c>=min){o=c;deal=true;yield* fala(C,s,b,M.sim,pick(['Para você, eu faço.','Vá lá, fechado.']),'ok')}else{const x=Math.ceil((c+o)/2);yield* fala(C,s,b,M.nao,`Assim eu perco. No mínimo ${x}.`);if(x<=max&&x>=min){o=x;deal=true;yield* fala(C,b,s,M.sim,'Certo, dividimos a diferença.','ok')}else{yield* fala(C,b,s,M.nao,pick(['Então vou ao mercado.','Fica para outro dia.']),'no');feel(s,b,-.05)}}}
-  else yield* fala(C,b,s,M.sim,pick(['Fechado!','Preço justo. Aceito.','Negócio feito.']),'ok');
-  if(deal&&s.s[g]>=q&&b.m>=o){pay(b,s,o);s.s[g]-=q;b.s[g]+=q;st.deals++;feel(s,b,.1);joy(s,6);joy(b,4);s.sk.ng=cl(s.sk.ng+.02*(1-s.sk.ng));b.sk.ng=cl(b.sk.ng+.015*(1-b.sk.ng));C.l.push([s.i,'',`vendeu ${qt(g,q)} a ${P[b.i][0]} por ${mo(o)}`,'ok']);ver++;yield* fala(C,b,s,M.valeu,pick(['Valeu, volto sempre.','Bom negócio!']))}}
-function meet(a,b,it){met[k2(a.i,b.i)]++;let k=it?it.k:'soc';
-  if(!it){const due=(x,y)=>debts.find(d=>d.f==x.i&&d.t==y.i&&t>d.at);if(due(a,b))k='pay';else if(due(b,a)){k='pay';[a,b]=[b,a]}
-    else if(spare(b)>1&&a.fo<60&&!stock(a)&&a.m>2)k='buy';else if(spare(a)>1&&b.fo<60&&!stock(b)&&b.m>2)k='sell'}
-  for(const [u,v] of [[a,b],[b,a]]){drop(u);u.mode='talk';u.act=(k=='soc'?'conversando com ':'negociando com ')+P[v.i][0];u.dir=Math.abs(v.x-u.x)>Math.abs(v.y-u.y)?(v.x>u.x?2:3):(v.y>u.y?0:1)}
-  const C=put(k=='soc'?'soc':'neg',[]);C.p=[a.i,b.i];a.c={o:b.i,C,g:D[k](C,a,b,it),w:.3}}
-function talk(a,dt){const c=a.c;if((c.w-=dt)>0)return;const r=c.g.next();if(!r.done){c.w=r.value;return}
-  const b=A[c.o],e=c.C.end;delete c.C.end;a.c=null;cool[k2(a.i,b.i)]=t+45;idle(a);idle(b);if(e)e()}
-function newday(){for(const a of A){const v=Math.min(a.m,LIFE);a.m-=v;mk.m+=v;if(v<LIFE){joy(a,-20);a.en=Math.max(0,a.en-25);fact(a,'não teve como pagar a lenha e a casa','no')}}
-  put('fat',[[-1,'','Virou o dia: cada um pagou até '+mo(LIFE)+' de casa e lenha','']]);
-  if(tax){const av=A.reduce((s,a)=>s+a.m,0)/N;let pot=0;for(const a of A){const v=Math.floor(tax/100*Math.max(0,a.m-av));a.m-=v;pot+=v}const e=Math.floor(pot/N);A.forEach(a=>a.m+=e);mk.m+=pot-e*N;if(pot)put('fat',[[-1,'',`Imposto recolheu ${mo(pot)} e devolveu ${mo(e)} a cada um`,'']])}}
-function step(dt){const d0=day(),q0=t/100|0,h0=t/10|0,s0=t/75|0;t+=dt;if(day()!=d0)newday();if((t/75|0)!=s0)mk.s=mk.s.map(n=>Math.floor(n*.8));
+  if(a.id<4){const p=parents(a).find(o=>!o.fora);if(a.fo<60)eat(a)||(a.w=2);else if(p&&dist(a,p)>2)go(a,...near(Math.round(p.x),Math.round(p.y),1),'atrás de '+name(p));else a.w=2;return}
+  if(a.job){const p=plots[a.job.p];if(A[a.job.o].vivo&&p.o==a.job.o&&need(p))return farm(a,p,need(p),a.job);const o=A[a.job.o];o.vivo?o.m+=a.job.w:mk.m+=a.job.w;a.job=null}
+  const s=sense(a),f=settle(a,s);let k=0;const q=a.N.q.f(s);a.see=[...a.N.q.a.slice(0,3).map(v=>Array.from(v)),Array.from(q)];
+  if(R()<eps(a.N))k=ri(AC.length);else for(let i=1;i<q.length;i++)if(q[i]>q[k])k=i;
+  a.tr0={s,a:k,f,t};a.last=k;act(a,k)}
+
+// ---------- corpo: o que cada ação faz no mundo ----------
+const need=p=>p.busy>=0?'':p.c<0?'plantar':p.g>=1?'colher':!p.wet?'regar':'';
+function eat(a){const from=[a,spouse(a),...(a.id<16?[...parents(a),mk]:[])].find(o=>o&&stock(o));if(!from||a.fo>97)return false;let g=-1;for(let k=0;k<3;k++)if(from.s[k]&&(g<0||Math.abs(100-a.fo-FOOD[k])<Math.abs(100-a.fo-FOOD[g])))g=k;from.s[g]--;a.fo=Math.min(100,a.fo+FOOD[g]);joy(a,a.ult===g?0:6);a.ult=g;work(a,1.4,'comendo '+F[g]);return true}
+function farm(a,p,k,job,crop){const own=A[p.o];p.busy=a.i;a.tk=plots.indexOf(p);
+  go(a,p.x+ri(2),p.y+ri(2),'indo '+k+(job?' para '+name(own):''),()=>work(a,{plantar:5,regar:3,colher:5}[k]*(1.3-a.sk.pl*.5)*(1-a.tl*.12),{plantar:'plantando',regar:'regando',colher:'colhendo'}[k]+(job?' por salário':''),()=>{
+    p.busy=-1;a.tk=-1;a.en=Math.max(0,a.en-6);a.sk.pl=cl(a.sk.pl+.012*(1-a.sk.pl));const o=A[p.o];
+    if(k=='plantar'){p.c=crop??ri(3);p.g=0;p.wet=false}else if(k=='regar')p.wet=true;
+    else if(p.c>=0){let n=YIELD[p.c]*p.q*(.8+a.sk.pl*.4)+(o?o.tl*.6:0);n=Math.max(1,Math.floor(n+R()));(o||a).s[p.c]+=n;fact(a,'colheu '+qt(p.c,n)+(job&&o?' na terra de '+name(o):''),'ok');p.c=-1;p.g=0;joy(a,3)}
+    if(job&&a.job){a.m+=job.w;a.fx=1.2;st.vol+=job.w;a.job=null;st.jobs++}}))}
+function market(a,buy){goPlace(a,2,buy?'indo comprar comida':'indo vender a colheita',()=>work(a,2,buy?'comprando no mercado':'vendendo no mercado',()=>{
+  let c=0,l=[0,0,0];for(let n=0;n<(buy?4:Math.max(1,stock(a)-2));n++){
+    if(buy){let g=-1;for(let k=0;k<3;k++)if(mk.s[k]&&price(k)<=a.m&&(g<0||price(k)/FOOD[k]<price(g)/FOOD[g]))g=k;if(g<0)break;const v=price(g);a.m-=v;mk.m+=v;mk.s[g]--;a.s[g]++;l[g]++;c+=v}
+    else{const g=most(a),v=bid(g);if(!stock(a)||mk.m<v)break;mk.m-=v;a.m+=v;a.s[g]--;mk.s[g]++;l[g]++;c+=v}}
+  if(!c){a.err=1;return}st.vol+=c;st.deals++;if(!buy)a.fx=1.2;a.sk.ng=cl(a.sk.ng+.01*(1-a.sk.ng));
+  put('neg',[[a.i,'',(buy?'comprou ':'vendeu ')+l.map((n,g)=>n?qt(g,n):0).filter(Boolean).join(', ')+' no mercado por '+mo(c),'ok']])}))}
+const one=n=>Array.from({length:OF.length},(_,i)=>i==n?1:0);
+const fO=(a,k,o,m)=>[...one(k).slice(0,9),m,af(a,o),dist(a,o)/20,Math.log1p(o.m)/5,Math.min(1,stock(o)/8),n1(o.fo),n1(a.fo),Math.log1p(a.m)/5,a.cj==o.i?1:0,o.cj>=0?1:0];
+function offer(a,k,ok,mult=[1]){const O=here().filter(o=>o!==a&&!o.sc&&o.id>=4&&ok(o));if(!O.length)return fail(a,OF[k]);let b=null,bv=-1e9;
+  for(const o of O)for(const m of mult){const x=fO(a,k,o,m),v=a.N.o.f(x)[0]+(R()<eps(a.N)?R()*3:0);if(v>bv){bv=v;b=[o,m,x]}}
+  a.of=b[2];seek(a,b[0],{k,m:b[1]})}
+const GO=['indo falar com','indo oferecer comida a','levando comida a','indo pedir ajuda a','indo oferecer trabalho a','indo pedir crédito a','indo propor compra de terra a','indo pedir em casamento','indo falar de filhos com'];
+function seek(a,o,it){a.it={...it,o:o.i,n:it.n||0};go(a,...near(Math.round(o.x),Math.round(o.y),1),GO[it.k]+' '+name(o))}
+function act(a,k){const my=mine(a),grown=a.id>=14;
+  if(k==0)return eat(a)||fail(a,'comer');
+  if(k==1)return a.en>92?fail(a,'dormir'):goPlace(a,pick([1,5,6]),'indo dormir',()=>{a.zz=true;const w=6+(100-a.en)*.13;work(a,w,'dormindo',()=>{a.zz=false;a.en=Math.min(100,a.en+80);if(a.doe&&R()<.5){a.doe=0;fact(a,'descansou e sarou','ok')}})});
+  if(k<=4){const p=my.find(p=>p.c<0&&p.busy<0);return p&&grown?farm(a,p,'plantar',null,k-2):fail(a,'plantar')}
+  if(k==5||k==6){const h=k==6,s=spouse(a),p=[...my,...(s?mine(s):[])].find(p=>p.busy<0&&p.c>=0&&(h?p.g>=1:p.g<1&&!p.wet));return p&&grown?farm(a,p,h?'colher':'regar'):fail(a,h?'colher':'regar')}
+  if(k==7)return stock(a)?market(a,false):fail(a,'vender');
+  if(k==8)return a.m>0?market(a,true):fail(a,'comprar comida');
+  if(k==9)return mk.m>20&&a.en>15&&grown?goPlace(a,pick([4,8,6,3]),'indo trabalhar para a cidade',()=>work(a,10,'varrendo a rua por diária',()=>{const v=Math.min(4,mk.m);mk.m-=v;a.m+=v;a.fx=1.2;a.en=Math.max(0,a.en-7);st.jobs++})):fail(a,'achar uma diária');
+  if(k==10)return offer(a,0,o=>t>cool[k2(a.i,o.i)]);
+  if(k==11)return stock(a)?offer(a,1,o=>o.m>1,[.6,1,1.5]):fail(a,'oferecer comida');
+  if(k==12)return stock(a)?offer(a,2,o=>true):fail(a,'dar comida');
+  if(k==13)return offer(a,3,o=>stock(o));
+  if(k==14)return a.m>3&&my.some(p=>need(p))?offer(a,4,o=>o.id>=14&&!o.job,[2,4,6]):fail(a,'contratar');
+  if(k==15)return grown&&owes(a)<10?offer(a,5,o=>o.m>10):fail(a,'pedir crédito');
+  if(k==16){const v=landP(),f=plots.find(p=>p.o<0);if(!grown||a.m<v)return fail(a,'comprar terra');
+    return f?go(a,f.x,f.y,'indo comprar um lote',()=>work(a,2,'medindo a terra',()=>{const v=landP();if(f.o<0&&a.m>=v){a.m-=v;mk.m+=v;f.o=a.i;st.vol+=v;st.deals++;joy(a,8);put('neg',[[a.i,'','comprou um lote da cidade por '+mo(v),'ok']])}})):offer(a,6,o=>mine(o).length,[.8,1.2,1.8])}
+  if(k==17)return a.tl<3&&a.m>=toolP(a)?goPlace(a,0,'indo comprar ferramenta',()=>work(a,2,'escolhendo uma ferramenta',()=>{const v=toolP(a);if(a.m>=v){a.m-=v;mk.m+=v;a.tl++;st.vol+=v;st.deals++;joy(a,5);put('neg',[[a.i,'','comprou uma ferramenta por '+mo(v),'ok']])}})):fail(a,'comprar ferramenta');
+  if(k==18){const m=ri(10);return goPlace(a,m,'passeando até '+the(m),()=>work(a,3,'apreciando '+the(m),()=>joy(a,4+a.tr.pac*4)))}
+  if(k==19){const d=debts.find(d=>d.f==a.i);if(!d||!a.m)return fail(a,'pagar dívida');const v=pay(a,A[d.t],Math.min(d.v,a.m));d.v-=v;feel(a,A[d.t],.1);put('neg',[[a.i,'',`pagou ${mo(v)} que devia a ${name(A[d.t])}`,'ok']]);debts=debts.filter(d=>d.v>0);return work(a,1.5,'acertando as contas')}
+  if(k==20)return a.cj<0&&adult(a)?offer(a,7,o=>canWed(a,o)):fail(a,'casar');
+  if(k==21){const s=spouse(a);return s&&!s.fora&&adult(a)&&a.id<50&&s.id<50&&V().length<CAP&&kids(a).length<3?offer(a,8,o=>o===s):fail(a,'ter um filho')}
+  if(k==22)return a.cj>=0?(split(a),work(a,3,'olhando para o chão')):fail(a,'separar');
+  if(k==23)return adult(a)&&!sonho?leave(a,35+R()*20):adult(a)?go(a,15,H-1,'indo até a borda',()=>work(a,45,'fora',()=>{joy(a,8*a.tr.cur*(1-a.luc));a.en=Math.max(0,a.en-35);a.luc=cl(a.luc+.2*(1-a.luc))})):fail(a,'sair')}
+
+// ---------- conversa: palavras deles, resposta decidida pela rede de quem ouve ----------
+function reply(b,a,k,dm,df,cost){const x=[...one(k),af(a,b),dm/15,df/3,cost,n1(b.fo),Math.log1p(b.m)/5,n1(b.en)];const q=b.N.r.f(x),y=R()<eps(b.N)?ri(2):q[1]>q[0]?1:0;b.re={x,k:y};return y==1}
+function* fala(C,s,h,m,txt,c=''){const w=word(s,m),d=1.3+txt.length*.025;h.b=null;say(s,w,txt,c,d+.3);C.l.push([s.i,w,txt,c]);ver++;const ok=h.v[m].includes(w),old=h.v[m][0];score(ok);
+  if(ok){s.v[m]=[w];h.v[m]=[w];feel(s,h,.03);joy(s,1);joy(h,1)}else{h.v[m].push(w);if(h.v[m].length>5)h.v[m].shift();feel(s,h,old?-.012:0)}
+  yield d;if(!ok&&old&&R()<.35){s.b=null;say(h,old+'?','ele diz de outro jeito','no',1.5);C.l.push([h.i,old,'para mim, '+thing(m)+' é assim','no']);ver++;yield 1.4}return ok}
+const sim=(C,b,a,txt='sim')=>fala(C,b,a,M.sim,txt,'ok'),nao=(C,b,a,txt='não')=>fala(C,b,a,M.nao,txt,'no');
+function topic(s,h){const T_=[pm(h.i),pm(s.i)];for(let m=0;m<10;m++)if(Math.hypot(L[m][6]-s.x,L[m][7]-s.y)<7)T_.push(m,m);if(s.fo<45)T_.push(24,24,24);if(s.m>30||s.m<6)T_.push(25,25);if(mine(s).length)T_.push(26);if(stock(s))T_.push(28+most(s));const o=pick(here());T_.push(pm(o.i));return pick(T_)}
+const D=[
+ function*(C,a,b){yield* fala(C,a,b,M.oi,'saudação');if(!reply(b,a,0,0,0,0)){yield* nao(C,b,a,'agora não');feel(a,b,-.03);return}for(let n=2+ri(3);n--;){const [s,h]=n%2?[a,b]:[b,a],m=topic(s,h);yield* fala(C,s,h,m,thing(m)+(m==24?', com fome':m==25?(s.m<6?', quase nenhuma':', muitas'):''))}feel(a,b,.07);joy(a,3+a.tr.soc*5);joy(b,3+b.tr.soc*5)},
+ function*(C,a,b,m){const g=most(a),q=Math.min(3,a.s[g]);if(!q)return;const o=Math.max(1,Math.round(price(g)*q*m));yield* fala(C,a,b,M.g+g,`${qt(g,q)} por ${mo(o)}?`);if(b.m>=o&&reply(b,a,1,-o,q*FOOD[g]/24,0)){yield* sim(C,b,a);if(a.s[g]>=q&&b.m>=o){pay(b,a,o);a.s[g]-=q;b.s[g]+=q;st.deals++;feel(a,b,m>1.2?.02:.08);a.sk.ng=cl(a.sk.ng+.02*(1-a.sk.ng))}}else yield* nao(C,b,a,b.m<o?'não tenho tudo isso':'não')},
+ function*(C,a,b){const g=most(a);if(!a.s[g])return;yield* fala(C,a,b,M.g+g,qt(g,1)+' para você');if(a.s[g]){a.s[g]--;b.s[g]++;feel(a,b,b.fo<40?.25:.1);joy(a,2+a.tr.gen*10);joy(b,6)}yield* fala(C,b,a,M.valeu,'gratidão','ok')},
+ function*(C,a,b){yield* fala(C,a,b,M.comida,'pode me dar comida?');const g=most(b);if(b.s[g]&&reply(b,a,3,0,-1,1-n1(a.fo))){yield* sim(C,b,a,'toma, '+qt(g,1));if(b.s[g]){b.s[g]--;a.s[g]++;feel(a,b,.2);joy(b,2+b.tr.gen*8)}}else{yield* nao(C,b,a);feel(a,b,-.08)}},
+ function*(C,a,b,m){const p=mine(a).find(p=>need(p)),w=Math.min(m,a.m);if(!p||!w)return;const k=need(p);yield* fala(C,a,b,M.trabalho,`${k} na minha terra por ${mo(w)}?`);if(!b.job&&reply(b,a,4,w,0,.5)){yield* sim(C,b,a);if(a.m>=w&&need(p)&&!b.job){a.m-=w;b.job={p:plots.indexOf(p),o:a.i,w};feel(a,b,.06);st.deals++}}else yield* nao(C,b,a)},
+ function*(C,a,b){const v=8;yield* fala(C,a,b,M.moeda,`me empresta ${v}? devolvo ${v+2}`);if(b.m>=v&&reply(b,a,5,-v,0,owes(a)/20)){yield* sim(C,b,a);if(b.m>=v){pay(b,a,v);debts.push({f:a.i,t:b.i,v:v+2,at:t+DAY});feel(a,b,.08);st.deals++}}else{yield* nao(C,b,a);feel(a,b,-.04)}},
+ function*(C,a,b,m){const p=mine(b)[0],v=Math.round(landP()*m);if(!p||a.m<v)return;yield* fala(C,a,b,M.terra,`um lote seu por ${mo(v)}?`);if(reply(b,a,6,v,0,mine(b).length==1?1:0)){yield* sim(C,b,a);if(p.o==b.i&&a.m>=v){pay(a,b,v);p.o=a.i;st.deals++;put('neg',[[a.i,'',`comprou a terra de ${name(b)} por ${mo(v)}`,'ok']])}}else yield* nao(C,b,a)},
+ function*(C,a,b){yield* fala(C,a,b,pm(b.i),'casa comigo?');if(canWed(a,b)&&reply(b,a,7,0,0,0)){yield* sim(C,b,a);wed(a,b)}else{yield* nao(C,b,a);joy(a,-8)}},
+ function*(C,a,b){yield* fala(C,a,b,M.oi,'vamos ter um filho?');if(a.cj==b.i&&reply(b,a,8,0,-1,.5)){yield* sim(C,b,a);birth(a,b)}else yield* nao(C,b,a,'ainda não')}];
+function meet(a,b,it){met[k2(a.i,b.i)]++;for(const [u,v] of [[a,b],[b,a]]){drop(u);u.mode='talk';u.act=(it.k==0?'conversando com ':'negociando com ')+name(v);u.dir=Math.abs(v.x-u.x)>Math.abs(v.y-u.y)?(v.x>u.x?2:3):(v.y>u.y?0:1)}
+  const C=put(it.k==0||it.k>6?'soc':'neg',[]);C.p=[a.i,b.i];a.c={o:b.i,C,g:D[it.k](C,a,b,it.m),w:.2};if(a.doe&&R()<.3||b.doe&&R()<.3)a.doe=b.doe=1}
+function talk(a,dt){const c=a.c;if((c.w-=dt)>0)return;const r=c.g.next();if(!r.done){c.w=r.value;return}const b=A[c.o];a.c=null;cool[k2(a.i,b.i)]=t+30;idle(a);idle(b)}
+
+// ---------- tempo ----------
+function newday(){const vs=V();for(const a of vs)if(adult(a)&&!a.fora){const v=Math.min(a.m,LIFE);a.m-=v;mk.m+=v;if(v<LIFE){joy(a,-15);a.en=Math.max(0,a.en-15)}}
+  if(tax){const G=vs.filter(adult),av=G.reduce((s,a)=>s+a.m,0)/(G.length||1);let pot=0;for(const a of G){const v=Math.floor(tax/100*Math.max(0,a.m-av));a.m-=v;pot+=v}const e=Math.floor(pot/(G.length||1));G.forEach(a=>a.m+=e);mk.m+=pot-e*G.length;if(pot)fact({i:-1},`imposto recolheu ${mo(pot)} e devolveu ${mo(e)} a cada adulto`)}
+  if(!sonho)for(const a of vs)if(R()<cl((a.id-62)/60,0,.6))die(a,'velhice');
+  if(R()<.18&&vs.length){const a=pick(vs);if(a.vivo&&!a.doe){a.doe=1;vida(a,'ficou doente','no')}}
+  if(!sonho&&V().length<6&&V().length&&R()<.5){const i=slot(),m=Math.min(20,mk.m);if(i>=0){const a=person(i,{m});mk.m-=m;a.x=15;a.y=H-1;a.N=child(pick(V()).N);const n=syl()+syl();enter(i,a,[n[0].toUpperCase()+n.slice(1),SH[i%SH.length],pick(P0)[2],pick(P0)[3]]);const f=plots.find(p=>p.o<0);if(f)f.o=i;vida(a,'chegou de longe para viver na cidade','ok')}}}
+function step(dt){const d0=day(),q0=t/100|0,h0=t/10|0,s0=t/75|0;t+=dt;if(day()!=d0)newday();if((t/75|0)!=s0)mk.s=mk.s.map(n=>Math.floor(n*.88));
   if((t/100|0)!=q0){const r=R();sky=r<.6?0:r<.82?1:2}
-  if((t/10|0)!=h0){hist.push([price(0),price(1),price(2),Math.round(gini()*100)]);if(hist.length>150)hist.shift()}
-  for(let k=0;k<aff.length;k++)aff[k]*=1-.0006*dt;
+  if((t/10|0)!=h0&&!sonho){hist.push([price(0),price(1),price(2),Math.round(gini()*100),Math.round(bemG()),V().length]);if(hist.length>180)hist.shift()}
+  for(let k=0;k<aff.length;k++)if(aff[k])aff[k]*=1-.0005*dt;
   for(const p of plots)if(p.c>=0&&p.g<1)p.g=Math.min(1,p.g+dt/GROW[p.c]*(p.wet?1.35:.8)*[1,1.4,.6][sky]);
-  for(const a of A){if(a.b&&(a.b.t-=dt)<=0)a.b=null;if(a.fx>0)a.fx-=dt;
-    a.fo=Math.max(0,a.fo-dt/1.75);a.en=Math.max(0,a.en-dt*.1);a.sa=cl(a.sa+(a.fo<=0?-.9:.35)*dt,0,100);a.hu=cl(a.hu+((a.fo<30?25:55)-a.hu)*.004*dt,0,100);
-    if(a.sa<=0&&a.mode!='talk'&&a.act!='desmaiou de fome'){drop(a);a.zz=true;st.faint++;fact(a,'desmaiou de fome e recebeu socorro da cidade','no');a.sa=1;work(a,14,'desmaiou de fome',()=>{a.zz=false;a.sa=60;a.fo=60;const v=Math.min(a.m,5);a.m-=v;mk.m+=v})}
+  if(!sonho)diretor(dt);
+  for(const a of A){if(!a.vivo)continue;if(a.b&&(a.b.t-=dt)<=0)a.b=null;if(a.fx>0)a.fx-=dt;a.id+=dt/DAY*ANO;
+    if(a.fora){a.fora-=dt;a.fo=Math.max(0,a.fo-dt/1.9);a.en=Math.max(0,a.en-dt*.09);if(a.fora<=0&&!a.sc){a.fora=1;comeback(a)}continue}
+    a.fo=Math.max(0,a.fo-dt/(a.id<14?2.6:1.9));a.en=Math.max(0,a.en-dt*.09);a.sa=cl(a.sa+(a.fo<=0?-.5:a.doe?-.22:.35)*dt-(a.en<=0?.3*dt:0),0,100);a.hu=cl(a.hu+((a.fo<30?25:50)-a.hu)*.004*dt,0,100);
+    if(a.sa<=0&&a.mode!='talk'&&!a.sc){if(sonho){settle(a,null,-6);a.tr0=null;drop(a);a.sa=60;a.fo=60;a.en=60;a.doe=0;st.mor++;idle(a)}else{die(a,a.doe?'doença':a.fo<=0?'fome':'exaustão');continue}}
     if(a.mode=='talk'){if(a.c)talk(a,dt);continue}
+    if(a.mode=='mente')continue;
     if(a.mode=='work'){if((a.w-=dt)<=0){const f=a.done;a.done=null;idle(a);if(f)f()}continue}
     if(a.mode=='walk'){const n=a.p[0];
-      if(!n){const f=a.then,it=a.it;idle(a,.4+R()*1.5);if(it){a.it=null;const o=A[it.o];if(it.n<3)seek(a,o,{...it,n:it.n+1},'procurando '+P[o.i][0])}else if(f)f()}
-      else{const dx=n[0]-a.x,dy=n[1]-a.y,d=Math.hypot(dx,dy),s=(a.fo<=0?1.7:2.6)*dt;a.f+=dt*7;if(d<=s){a.x=n[0];a.y=n[1];a.p.shift()}else{a.x+=dx/d*s;a.y+=dy/d*s;a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:3):(dy>0?0:1)}}
+      if(!n){const f=a.then,it=a.it;idle(a);if(it){a.it=null;const o=A[it.o];if(it.n<3&&o.vivo&&!o.fora&&!o.sc)seek(a,o,{...it,n:it.n+1});else a.err=1}else if(f)f()}
+      else{const dx=n[0]-a.x,dy=n[1]-a.y,d=Math.hypot(dx,dy),s=(a.fo<=0||a.doe?1.7:a.id>62?2:2.6)*dt;a.f+=dt*7;if(d<=s){a.x=n[0];a.y=n[1];a.p.shift()}else{a.x+=dx/d*s;a.y+=dy/d*s;a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:3):(dy>0?0:1)}}
     }else if((a.w-=dt)<=0)choose(a)}
-  const can=a=>(a.mode=='idle'||a.mode=='walk')&&!a.joint&&a.sa>1;
-  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=A[i],b=A[j],k=i*N+j;if(!can(a)||!can(b))continue;const d=dist(a,b);if(d>1.8)continue;
-    if(a.it&&a.it.o==j)meet(a,b,a.it);else if(b.it&&b.it.o==i)meet(b,a,b.it);
-    else if(t>cool[k]&&d>.6){const busy=(a.then||a.it||b.then||b.it||a.fo<25||b.fo<25)?.25:1;if(R()<busy*(.35+(a.tr.soc+b.tr.soc)*.3+aff[k]*.3))meet(a,b);else cool[k]=t+10}}}
+  const can=a=>a.vivo&&!a.fora&&!a.sc&&a.id>=4&&(a.mode=='idle'||a.mode=='walk'||(a.mode=='work'&&!a.zz&&a.tk<0));
+  for(const a of A)if(a.it&&can(a)){const b=A[a.it.o];if(can(b)&&dist(a,b)<1.9)meet(a,b,a.it)}
+  if(((t*30)|0)%10==0)for(const a of A)if(can(a)&&!a.it)for(const b of A)if(b.i>a.i&&can(b)&&!b.it&&dist(a,b)<1.7&&t>cool[k2(a.i,b.i)]&&a.mode!='work'&&b.mode!='work'&&a.id>=10&&b.id>=10){cool[k2(a.i,b.i)]=t+20;if(reply(a,b,9,0,0,0)&&reply(b,a,9,0,0,0)){a.re=b.re=null;meet(a,b,{k:0,m:1})}break}}
+// sonho: as redes treinam em mundos paralelos; a cidade real fica como estava
+let guarda=null,sonhoT=0;
+function dorme(){const nets=A.map(a=>a.N),b=V().filter(a=>a.id>=4).map(a=>({N:a.N,tr:a.tr}));guarda={s:JSON.stringify(dump()),nets};sonho=true;sonhoT=0;reset(b.length?b:null)}
+function sonha(dt){step(dt);sonhoT+=dt;if(sonhoT%(DAY*10)<dt)reset(A.slice(0,10))}
+function acorda(){const g=guarda;guarda=null;sonho=false;load(JSON.parse(g.s));A.forEach((a,i)=>a.N=g.nets[i])}
+// ---------- mentes: uma LLM vive os habitantes, um capítulo por clique ----------
+let fila=[],roda=[],mente={on:false,msg:'',n:0},ctl=null,LLM=null;
+const low=s=>String(s??'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const cut=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n);
+const who=x=>{const k=low(x);return k?V().find(a=>low(name(a))==k)||V().find(a=>low(name(a)).startsWith(k)):null};
+const lugar=x=>{const k=low(x);return L.findIndex(l=>k&&(k==low(l[0])||k.includes(low(l[0]))))};
+const rel=(a)=>V().filter(o=>o!==a&&met[k2(a.i,o.i)]).map(o=>[name(o),Math.round(af(a,o)*10)]).filter(x=>Math.abs(x[1])>1).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,5).map(x=>x.join(' ')).join(', ');
+function prompt_(voz){const gente=V().map(a=>{const s=spouse(a),ks=kids(a);return`- ${name(a)}, ${Math.floor(a.id)} anos${a.papel?', '+a.papel:''}${s?', vive com '+name(s):''}${ks.length?', filhos: '+ks.map(name).join(', '):''}${parents(a).length?', pais: '+parents(a).map(name).join(' e '):''}${a.doe?', doente':''}${a.fora?', FORA da cidade agora, andando pela página':''}. Saúde ${a.sa|0}, saciedade ${a.fo|0}, energia ${a.en|0}, humor ${a.hu|0}. ${mo(a.m)}, ${mine(a).length} lotes, comida: ${[0,1,2].map(g=>a.s[g]?qt(g,a.s[g]):0).filter(Boolean).join(', ')||'nenhuma'}. Temperamento 0-10: ambição ${a.tr.amb*10|0}, generosidade ${a.tr.gen*10|0}, sociável ${a.tr.soc*10|0}, curiosidade ${a.tr.cur*10|0}. Desconfia da realidade: ${a.luc*10|0}/10. Afetos (-10 a 10): ${rel(a)||'ninguém ainda'}.${a.quer?' Quer: '+a.quer:''}${a.mem.length?' Lembra: '+a.mem.slice(-6).join(' / '):''}`}).join('\n');
+return`Você é, ao mesmo tempo, a mente de cada habitante desta cidadezinha. Não há roteiro nem missão. Cada um é uma pessoa separada, com voz, desejos e segredos próprios, e só sabe o que viveu. Viva as próximas horas da vida deles, a partir de como estão agora.
+
+Tudo é possível para eles: conversar, brigar, perdoar, apaixonar-se, casar, separar, ter filhos, adotar, adoecer, envelhecer, morrer, mudar de nome ou de ofício, fundar escola, partido, religião, festa, lei, dívida, golpe, amizade, música, ciência, ou nada disso. Também podem desconfiar de que o mundo é uma simulação numa página, atravessar a borda, andar fora da cidade, falar com quem observa, voltar para contar ou partir para sempre. Só o que decorre deles deve acontecer; consequências ficam. Nem todo capítulo precisa de casamento, morte ou fuga.
+
+Limites: nada sexual ou gráfico; romance e casamento só entre maiores de 18 sem parentesco; menores são só crianças; ninguém se machuca de propósito. Bebês de até 2 anos não falam.
+
+AGORA: dia ${day()}, ${hour()|0}h, ${['tempo bom','chuva','seca'][sky]}. Um dia vale ${ANO} anos de vida. Comida no mercado: ${mk.s.reduce((a,b)=>a+b,0)}. Trigo custa ${mo(price(0))}. Lugares: ${L.map(l=>l[0]).join(', ')}.
+HABITANTES
+${gente}
+O QUE JÁ FUNDARAM: ${ideias.slice(0,14).map(i=>`${i.tipo} "${i.nome}" (${i.de}): ${i.t}`).join(' | ')||'nada'}
+QUEM JÁ PARTIU: ${mortos.slice(0,8).map(m=>`${m.n}, ${m.id} anos, ${m.causa}`).join(' | ')||'ninguém'}
+HISTÓRIA ATÉ AQUI: ${cron.slice(-8).map(c=>c.t).join(' ')||'ainda não começou'}
+ÚLTIMOS FATOS: ${log.filter(e=>e.k=='vid'||e.k=='neg').slice(0,10).map(e=>e.l.map(l=>(l[0]>=0?name(A[l[0]])+' ':'')+l[2]).join('; ')).join(' | ')||'nenhum'}
+${voz?`UMA VOZ DE FORA DO MUNDO disse a todos: "${voz}". Cada um ouve e reage como quiser, ou ignora.`:''}
+
+FORMATO: responda só com objetos JSON, um por linha, sem mais nada. Cada linha é um acontecimento, na ordem. "q" é quem faz, sempre pelo nome atual.
+{"q":"Azul","faz":"fala","para":"Rosa","t":"frase dita, até 140 letras"}   (para pode ser "todos" ou "observador", que é quem vê a página)
+{"q":"Azul","faz":"vai","onde":"ponte"}   (lugar ou nome de pessoa)
+{"q":"Azul","faz":"age","t":"qualquer ação livre, em terceira pessoa, até 100 letras"}
+{"q":"Azul","faz":"casa","com":"Rosa"}  {"q":"Azul","faz":"separa"}  {"q":"Azul","faz":"filho","com":"Rosa","nome":"nome novo"}
+{"q":"Azul","faz":"adoece"}  {"q":"Azul","faz":"cura","com":"Rosa"}  {"q":"Azul","faz":"morre","t":"causa"}
+{"q":"Azul","faz":"da","para":"Rosa","oque":"moeda","n":3}   (moeda, trigo, cenoura ou abóbora que a pessoa tenha)
+{"q":"Azul","faz":"sente","por":"Rosa","n":-3}   (-3 a 3)
+{"q":"Azul","faz":"lembra","t":"memória que fica"}  {"q":"Azul","faz":"quer","t":"desejo atual"}
+{"q":"Azul","faz":"vira","nome":"nome novo ou o mesmo","papel":"ofício ou papel"}
+{"q":"Azul","faz":"funda","tipo":"lei, crença, festa, escola, música, o que for","nome":"...","t":"o que é, até 160 letras"}
+{"q":"Azul","faz":"desperta","t":"o que percebeu sobre a realidade"}  {"q":"Azul","faz":"sai"}  {"q":"Azul","faz":"volta"}  {"q":"Azul","faz":"parte","t":"por que não volta"}
+{"faz":"cronica","t":"uma frase que resume o capítulo"}
+Escreva de 35 a 50 linhas em português do Brasil. A maior parte é conversa de verdade, com respostas, entre grupos diferentes, e todos aparecem. Grave memórias e sentimentos do que mudou. Termine com a cronica.`}
+function recebe(line){let s=line.trim().replace(/^```\w*|```$/g,'').replace(/,$/,'');const i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<i)return;let o;try{o=JSON.parse(s.slice(i,j+1))}catch{return}
+  if(!o||typeof o!='object'||!o.faz||fila.length>90)return;fila.push(o);mente.n++}
+async function capitulo(voz){if(!LLM||mente.on||fila.length>12)return;mente={on:true,msg:'Eles estão pensando…',n:0};run=true;speed=Math.min(speed,4);ui();st.cap++;let resto='';ctl=new AbortController();
+  try{await LLM(prompt_(cut(voz,300)),{cache:false,signal:ctl.signal,onText:({delta})=>{const p=(resto+delta).split('\n');resto=p.pop();p.forEach(recebe);mente.msg=mente.n?'Vivendo: '+mente.n+' acontecimentos':mente.msg}});recebe(resto);mente.msg=mente.n?'':'A resposta veio vazia. Tente de novo.'}
+  catch(e){mente.msg={cancelled:'',not_granted:'Sem permissão para usar o Claude, eles seguem só com as redes neurais.',rate_limited:'Limite de uso atingido. Tente mais tarde; as redes neurais continuam.',session_expired:'Sua sessão expirou. Entre de novo no Claude.',refused:'O Claude preferiu não escrever este trecho. Tente outro.'}[e.code]??'A conexão falhou no meio. Tente de novo.';if(e.code=='refused')fila=[];if(['not_granted','sampling_disabled','not_declared','capability_disabled'].includes(e.code))LLM=null}
+  mente.on=false;ctl=null;ui()}
+// quem está envolvido em cada acontecimento
+function gente(o){const a=who(o.q),s=new Set(a?[a.i]:[]);for(const k of['para','com','por']){const b=who(o[k]);if(b&&(o.faz!='sente'))s.add(b.i)}return s}
+function solta(o){for(const i of o.g){const a=A[i];if(a&&a.sc===o){a.sc=null;if(a.vivo&&!a.fora){drop(a);if(fila.slice(0,12).some(x=>gente(x).has(i)))idle(a,3);else idle(a)}}}}
+function diretor(dt){
+  for(const r of roda){r.max-=dt;if(r.w>0)r.w-=dt;if((r.w<=0&&!r.anda)||r.max<=0){r.fim=true;solta(r)}}
+  roda=roda.filter(r=>!r.fim);
+  const pres=new Set;for(const r of roda)for(const i of r.g)pres.add(i);
+  for(let k=0;k<Math.min(16,fila.length);k++){const o=fila[k],g=gente(o);let livre=true;for(const i of g)if(pres.has(i)||A[i].mode=='talk')livre=false;
+    if(o.faz=='cronica'&&(k||roda.length||mente.on))livre=false;for(const i of g)pres.add(i);
+    if(!livre||roda.length>4)continue;fila.splice(k--,1);o.g=g;o.w=.6;o.max=30;o.anda=false;for(const i of g){const a=A[i];if(!a.fora){drop(a);a.mode='mente';a.sc=o}}roda.push(o);try{faz(o)}catch(e){o.w=0}}}
+function diz(k,a,b,txt,c=''){const e=log[0];if(k=='men'&&e&&e.k=='men'&&t-e.t<20&&e.p&&b&&e.p.includes(a.i)&&e.p.includes(b.i)){e.l.push([a.i,'',txt,c]);ver++;return}const x=put(k,[[a.i,'',txt,c]]);if(b)x.p=[a.i,b.i]}
+function perto(o,a,b,f){if(!b||a.fora||b.fora||dist(a,b)<2.6)return f();o.anda=true;go(a,...near(Math.round(b.x),Math.round(b.y),1),'indo até '+name(b),()=>{a.mode='mente';o.anda=false;f()})}
+function faz(o){const a=who(o.q),x=o.faz,tx=n=>cut(o.t,n);
+  if(x=='cronica'){cron.push({d:day(),t:tx(260)});if(cron.length>30)cron.shift();ver++;return}
+  if(!a){o.w=0;return}const b=who(o.para)||who(o.com)||who(o.por);
+  if(x=='fala'){const s=tx(170);if(!s)return;return perto(o,a,b,()=>{const d=1.5+s.length*.045;if(b&&!a.fora)a.dir=Math.abs(b.x-a.x)>Math.abs(b.y-a.y)?(b.x>a.x?2:3):(b.y>a.y?0:1);say(a,'',s,'',d+.4);a.act=b?'falando com '+name(b):low(o.para).startsWith('obs')?'falando com você':'falando a todos';o.w=d;diz('men',a,b,s);if(b)met[k2(a.i,b.i)]++;if(low(o.para)=='todos')for(const z of here())if(z!==a&&dist(z,a)<8)met[k2(a.i,z.i)]++})}
+  if(x=='vai'){if(a.fora)return;const m=lugar(o.onde),c=who(o.onde);if(m<0&&!c)return;o.anda=true;const q=c&&!c.fora?near(Math.round(c.x),Math.round(c.y),1):m>=0?near(L[m][6],L[m][7],1):[15,20];return go(a,...q,'indo: '+(c?name(c):thing(m)),()=>{a.mode='mente';o.anda=false})}
+  if(x=='casa')return perto(o,a,b,()=>{o.w=2.5;b&&wed(a,b)});
+  if(x=='separa'){split(a);return}
+  if(x=='filho'){if(b&&adult(a)&&adult(b)&&!kin(a,b))birth(a,b,cut(o.nome,16));return}
+  if(x=='adoece'){if(!a.doe){a.doe=1;vida(a,'ficou doente','no')}return}
+  if(x=='cura')return perto(o,a,b,()=>{const z=b||a;if(z.doe){z.doe=0;z.sa=Math.max(z.sa,50);vida(a,b?'cuidou de '+name(b)+' até sarar':'sarou','ok');if(b)feel(a,b,.2)}});
+  if(x=='morre')return die(a,tx(90)||'causa desconhecida');
+  if(x=='parte'){if(!adult(a)){o.w=0;return}if(a.fora)return die(a,tx(90)||'escolheu o lado de fora',true);o.anda=true;return go(a,15,H-1,'partindo para sempre',()=>{o.anda=false;die(a,tx(90)||'escolheu o lado de fora',true)})}
+  if(x=='sai'){if(a.fora||!adult(a))return;o.anda=true;return leave2(o,a)}
+  if(x=='volta'){comeback(a);return}
+  if(x=='desperta'){a.luc=cl(a.luc+.3);const s=tx(140);say(a,'',s,'',3.5);o.w=3;a.mem.push('Percebi: '+s);put('vid',[[a.i,'','percebeu: '+s,'']]);return}
+  if(x=='da'&&b)return perto(o,a,b,()=>{const w=low(o.oque),n=cl(Math.round(+o.n||1),1,99),g=F.findIndex(f=>low(f).slice(0,4)==w.slice(0,4));let s='';if(w.startsWith('moeda')){const v=pay(a,b,n);if(v)s=mo(v)}else if(g>=0){const v=Math.min(n,a.s[g]);a.s[g]-=v;b.s[g]+=v;if(v)s=qt(g,v)}if(s){feel(a,b,.1);put('neg',[[a.i,'',`deu ${s} a ${name(b)}`,'ok']])}});
+  if(x=='sente'){o.w=0;if(b){feel(a,b,cl(+o.n||0,-3,3)*.18);met[k2(a.i,b.i)]++}return}
+  if(x=='lembra'){o.w=0;a.mem.push(tx(140));if(a.mem.length>12)a.mem.shift();return}
+  if(x=='quer'){o.w=0;a.quer=tx(120);return}
+  if(x=='vira'){const n=cut(o.nome,16);if(o.papel)a.papel=cut(o.papel,30);if(n&&low(n)!=low(name(a))&&!who(n)){const v=name(a);P[a.i][0]=n;for(const f of fila)for(const k of['q','para','com','por','onde'])if(low(f[k])==low(v))f[k]=n;put('vid',[[a.i,'',`antes ${v}, mudou de nome`,'']])}else if(o.papel)put('vid',[[a.i,'','agora é '+a.papel,'']]);return}
+  if(x=='funda'){const n=cut(o.nome,50);if(!n)return;ideias.unshift({tipo:cut(o.tipo,24)||'ideia',nome:n,t:tx(200),de:name(a),d:day()});if(ideias.length>30)ideias.pop();joy(a,8);o.w=2;put('vid',[[a.i,'',`fundou “${n}”: ${tx(160)}`,'ok']]);return}
+  const s=tx(130)||cut(x,40);a.act=s;o.w=2.6;say(a,'','*'+s+'*','',2.8);diz('men',a,null,s,'age')}
+function leave2(o,a){go(a,15,H-1,'indo até a borda do mundo',()=>{o.anda=false;a.fora=120;a.mode='fora';a.act='fora da cidade, andando pela página';a.x=a.y=-99;a.luc=cl(a.luc+.3);st.sai++;vida(a,'atravessou a borda e saiu da realidade da cidade','')})}
 // ---------- desenho ----------
 const cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');bg.width=480;bg.height=400;
 let q=bg.getContext('2d');const r=(c,x,y,w,h)=>{q.fillStyle=c;q.fillRect(x|0,y|0,w,h)};
@@ -335,7 +440,8 @@ function man(c,x,y,p,dir,f,on){q=c;x=Math.round(x);y=Math.round(y);const [,sh,ha
   r(dir==1?ha:sk,x+4,y-1,8,6);r(ha,x+4,y-3,8,3);
   if(dir==0){r(o,x+6,y+1,1,2);r(o,x+9,y+1,1,2);r(ha,x+4,y,1,2);r(ha,x+11,y,1,2)}
   if(dir==2){r(ha,x+4,y,3,4);r(o,x+10,y+1,1,2)}if(dir==3){r(ha,x+9,y,3,4);r(o,x+5,y+1,1,2)}}
-const stage=$('stage'),bub=P.map(()=>{const d=document.createElement('div');d.className='b';d.innerHTML='<b></b><span></span>';stage.append(d);return d});
+function gente1(c,a,x,y,dir,mv){const p=P[a.i],q0=a.id>58?[p[0],p[1],a.id>70?'#f0f0f0':'#b4b0b8',p[3]]:p;if(a.id<14){const k=.55+a.id/14*.35;c.save();c.translate(x+8*(1-k),y+16*(1-k));c.scale(k,k);man(c,0,0,q0,dir,a.f,mv);c.restore()}else man(c,x,y,q0,dir,a.f,mv)}
+const stage=$('stage'),bub=Array.from({length:MAX},()=>{const d=document.createElement('div');d.className='b';d.innerHTML='<b></b><span></span>';stage.append(d);return d});
 function draw(){
   g.drawImage(bg,0,0);q=g;const f=t*2;
   for(let i=0;i<26;i++){const x=19+seed(i,1)%8,y=13+seed(i,5)%5;if(lake(x,y)&&y!=15)r('#8fd0e8',x*T+(f*2+i*5)%10,y*T+3+i*7%10,5,1)}
@@ -347,9 +453,11 @@ function draw(){
       if(p.c==0){r(z?'#e8bc30':'#6aa83e',x+1,y-h,2,h+1);r(z?'#e8bc30':'#86c05c',x+3,y-h+1,1,h);if(z)r('#fbe07a',x,y-h-1,3,3)}
       else if(p.c==1){r('#3f8f3a',x,y-h*.7,4,h*.7+1);r('#7cc264',x+1,y-h*.8,1,2);if(z)r('#f07818',x,y,4,2)}
       else{r('#3f8f3a',x,y-1,4,2);if(p.g>.5&&(i+j)%2==0){const w=p.g*7|0;r('#c85a10',x-1,y-w+2,w,w-1);r('#f08a28',x-1,y-w+2,w-2,w-2);r('#3f6f2a',x+1,y-w,2,2)}}}
-    r('#4a2c1c',X-2,Y-9,2,12);if(p.o>=0){r('#241a1c',X,Y-10,10,8);r(P[p.o][1],X,Y-9,9,6)}else{r('#fff6dc',X-7,Y-10,13,8);r('#d2381f',X-5,Y-7,9,2)}}
-  const s=A[sel];r('#fff',s.x*T+1,s.y*T+14,14,1);r('#fff',s.x*T+1,s.y*T+17,14,1);r('#fff',s.x*T,s.y*T+15,1,2);r('#fff',s.x*T+15,s.y*T+15,1,2);
-  for(const a of[...A].sort((a,b)=>a.y-b.y)){const X=a.x*T|0,Y=a.y*T|0;man(g,X,Y-1+(a.mode=='work'&&!a.zz?Math.floor(t*4)%2:0),P[a.i],a.dir,a.f,a.mode=='walk');
+    r('#4a2c1c',X-2,Y-9,2,12);if(p.o>=0){r('#241a1c',X,Y-10,10,8);r((P[p.o]||['','#fff'])[1],X,Y-9,9,6)}else{r('#fff6dc',X-7,Y-10,13,8);r('#d2381f',X-5,Y-7,9,2)}}
+  mortos.slice(0,14).forEach((m,i)=>{const X=3+(i%7)*11,Y=258+(i/7|0)*15;r('#6d6a78',X+1,Y+1,7,9);r(m.partiu?'#b9a6e8':'#b9b6c2',X,Y,7,9);r('#8d8a96',X+3,Y+2,1,5);r('#8d8a96',X+2,Y+3,3,1)});
+  const s=A[sel]||{x:-99,y:-99};r('#fff',s.x*T+1,s.y*T+14,14,1);r('#fff',s.x*T+1,s.y*T+17,14,1);r('#fff',s.x*T,s.y*T+15,1,2);r('#fff',s.x*T+15,s.y*T+15,1,2);
+  for(const a of here().sort((a,b)=>a.y-b.y)){const X=a.x*T|0,Y=a.y*T|0;gente1(g,a,X,Y-1+(a.mode=='work'&&!a.zz?Math.floor(t*4)%2:0),a.dir,a.mode=='walk');q=g;
+    if(a.doe){r('#7cc264',X+12,Y-3,3,3);r('#2f6f34',X+13,Y-5,1,2)}
     if(stock(a)>5){r('#5a3a1c',X-1,Y+6,6,8);r('#d9b070',X,Y+7,4,6)}
     if(a.fo<20&&!a.b){r('#fff',X+4,Y-13,9,7);r('#d2381f',X+8,Y-12,1,3);r('#d2381f',X+8,Y-8,1,1)}
     if(a.zz)for(let i=0;i<2;i++){const k=(t*.6+i*.5)%1,x=X+12+k*5,y=Y-4-k*10;r('#fff',x,y,4,1);r('#fff',x+2,y+1,1,1);r('#fff',x+1,y+2,1,1);r('#fff',x,y+3,4,1)}
@@ -358,66 +466,103 @@ function draw(){
   if(sky==2)r('rgba(255,170,40,.13)',0,0,480,400);
   if(nt>0){r(`rgba(24,22,84,${nt*.5})`,0,0,480,400);if(nt>.4){for(const [x,y,w,h] of WIN){r('rgba(255,205,90,.16)',x-7,y-7,w+14,h+14);r('#ffd86a',x,y,w,h)}}}
   const sw=cv.clientWidth,k=sw/480;
-  const put_=[];[...A].sort((a,b)=>b.y-a.y).forEach(a=>{const i=a.i,d=bub[i];if(!a.b||speed>4){d.style.visibility='hidden';return}
+  for(let i=0;i<MAX;i++)if(!A[i])bub[i].style.visibility='hidden';const put_=[];[...A].sort((a,b)=>b.y-a.y).forEach(a=>{const i=a.i,d=bub[i];if(!a.b||speed>4||!a.vivo||a.fora){d.style.visibility='hidden';return}
     const key=a.b.w+a.b.g+a.b.c;if(d.k!==key){d.k=key;d.className='b '+a.b.c;d.children[0].textContent=a.b.w;d.children[1].textContent=a.b.g;d.w=d.offsetWidth;d.h=d.offsetHeight}
     const x=Math.max(4,Math.min(sw-d.w-4,(a.x*T+8)*k-d.w/2)),y0=(a.y*T-7)*k-d.h;let y=y0;for(const o of put_)if(x<o[0]+o[2]+4&&x+d.w+4>o[0]&&y<o[1]+o[3]+4&&y+d.h+4>o[1])y=o[1]-d.h-5;y=Math.max(4,y);put_.push([x,y,d.w,d.h]);d.style.transform=`translate(${x|0}px,${y|0}px)`;d.style.zIndex=y|0;d.style.visibility='visible'});
 }
 // ---------- painel ----------
-const sw=i=>i<0?'Cidade':`<i class="sw" style="background:${P[i][1]}"></i>${P[i][0]}`;
-function common(m){const c={};A.forEach(a=>a.v[m].forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1])}
-$('who').innerHTML=P.map((p,i)=>`<button id="a${i}"><canvas width="16" height="22"></canvas><div>${p[0]} <em></em><span></span></div></button>`).join('');
-P.forEach((p,i)=>{const b=$('a'+i);man(b.querySelector('canvas').getContext('2d'),0,4,p,0,0,false);b.onclick=()=>choosePerson(i)});
-function choosePerson(i){sel=i;panel();const v=$('view');if(v.scrollWidth>v.clientWidth)v.scrollLeft=(A[i].x*T/480)*v.scrollWidth-v.clientWidth/2}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sw=i=>i<0||!P[i]?'Cidade':`<i class="sw" style="background:${P[i][1]}"></i>${esc(P[i][0])}`;
+function common(m){const c={};V().forEach(a=>a.v[m].forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+let elenco='';
+function cards(){const k=V().map(a=>a.i+name(a)+(a.id<14)+(a.id>58)).join();if(k===elenco)return;elenco=k;
+  $('who').innerHTML=V().map(a=>`<button id="a${a.i}"><canvas width="16" height="22"></canvas><div>${esc(name(a))} <em></em><span></span></div></button>`).join('');
+  V().forEach(a=>{const b=$('a'+a.i);gente1(b.querySelector('canvas').getContext('2d'),a,0,4,0);b.onclick=()=>choosePerson(a.i)})}
+function choosePerson(i){sel=i;panel();const v=$('view');if(v.scrollWidth>v.clientWidth&&!A[i].fora)v.scrollLeft=(A[i].x*T/480)*v.scrollWidth-v.clientWidth/2}
 $('net').onclick=e=>{const n=e.target.closest('[data-i]');if(n)choosePerson(+n.dataset.i)};
-const mood=(i,j)=>{const v=aff[k2(i,j)];return !met[k2(i,j)]?'nunca falaram':v>.5?'próximos':v>.15?'se dão bem':v<-.12?'se estranham':'conhecidos'};
+const mood=(i,j)=>{const v=aff[k2(i,j)];return A[i].cj==j?'casados':!met[k2(i,j)]&&!v?'nunca falaram':v>.5?'próximos':v>.15?'se dão bem':v<-.12?'se estranham':'conhecidos'};
 const bar=(v,c='')=>`<div class="bar"><i style="width:${cl(v,0,100)}%;${c?'background:'+c:''}"></i></div>`;
-function chart(el,ser,max,unit){const w=el.clientWidth||400,h=170,pr=92,n=hist.length;el.setAttribute('viewBox',`0 0 ${w} ${h}`);if(n<2){el.innerHTML='<text x="0" y="30">Coletando os primeiros preços…</text>';return}
-  const X=i=>30+i/(n-1)*(w-30-pr),Y=v=>h-14-v/max*(h-28);let s=[0,max/2,max].map(v=>`<path d="M30 ${Y(v)}H${w-pr}" stroke="#f5d88a" stroke-width="2"/><text x="24" y="${Y(v)+5}" text-anchor="end">${v}</text>`).join('');
-  const lab=ser.map(([k,nm,c])=>({nm,c,v:hist[n-1][k],y:Y(hist[n-1][k])})).sort((a,b)=>a.y-b.y);lab.forEach((l,i)=>{if(i&&l.y<lab[i-1].y+17)l.y=lab[i-1].y+17});const over=lab[lab.length-1].y-(h-8);if(over>0)lab.forEach(l=>l.y-=over);
-  s+=ser.map(([k,nm,c])=>`<path d="M${hist.map((r,i)=>X(i).toFixed(1)+' '+Y(r[k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="3"/>`).join('')+lab.map(l=>`<text x="${w-pr+6}" y="${l.y+5}" style="fill:${l.c}">${l.nm} ${l.v}${unit}</text>`).join('');el.innerHTML=s}
+function chart(el,ser,max){const w=el.clientWidth||400,h=170,pr=112,H_=hist.filter(r=>r.length>5),n=H_.length;el.setAttribute('viewBox',`0 0 ${w} ${h}`);if(n<2){el.innerHTML='<text x="0" y="30">Coletando os primeiros números…</text>';return}
+  const X=i=>30+i/(n-1)*(w-30-pr),Y=v=>h-14-Math.min(v,max)/max*(h-28);let s=[0,max/2,max].map(v=>`<path d="M30 ${Y(v)}H${w-pr}" stroke="#f5d88a" stroke-width="2"/><text x="24" y="${Y(v)+5}" text-anchor="end">${v}</text>`).join('');
+  const lab=ser.map(([k,nm,c])=>({nm,c,v:H_[n-1][k],y:Y(H_[n-1][k])})).sort((a,b)=>a.y-b.y);lab.forEach((l,i)=>{if(i&&l.y<lab[i-1].y+17)l.y=lab[i-1].y+17});const over=lab[lab.length-1].y-(h-8);if(over>0)lab.forEach(l=>l.y-=over);
+  s+=ser.map(([k,nm,c])=>`<path d="M${H_.map((r,i)=>X(i).toFixed(1)+' '+Y(r[k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="3"/>`).join('')+lab.map(l=>`<text x="${w-pr+6}" y="${l.y+5}" style="fill:${l.c}">${l.nm} ${l.v}</text>`).join('');el.innerHTML=s}
 let seen=-1,filt='all';
+const set=(id,h)=>{const e=$(id);if(e.h_!==h)e.innerHTML=e.h_=h};
 function panel(){
-  const hh=hour();$('clock').textContent=`Dia ${day()}, ${String(hh|0).padStart(2,'0')}h, ${['tempo bom','chuva','seca'][sky]}.`;
-  if(seen!==ver){seen=ver;$('log').innerHTML=log.filter(e=>filt=='all'||e.k==filt).filter(e=>e.l.length).map(e=>'<li>'+(e.p?`<div class="hd">${sw(e.p[0])} e ${sw(e.p[1])}</div>`:'')+e.l.map(l=>`<div class="r-${l[3]||'x'}">${e.p?`<i class="sw" style="background:${P[l[0]][1]}"></i>`:sw(l[0])+' '}${l[1]?`<b>${l[1]}</b> `:''}${l[2]}</div>`).join('')+'</li>').join('')||'<li>Nada por enquanto.</li>'}
-  const pc=st.win.length?Math.round(100*st.win.reduce((a,b)=>a+b,0)/st.win.length):0,G=Math.round(gini()*100);
-  $('kpi').innerHTML=[[st.talks,'falas trocadas'],[pc+'%','entendidas nas últimas 60'],[st.deals,'negócios fechados'],[st.jobs,'trabalhos pagos'],[G,'desigualdade (Gini, 0 a 100)'],[st.faint,st.faint==1?'desmaio de fome':'desmaios de fome']].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('');
-  A.forEach((a,i)=>{const b=$('a'+i);b.setAttribute('aria-pressed',i==sel);b.querySelector('em').textContent=mo(a.m);b.querySelector('span').textContent=a.act});
-  const a=A[sel],nm=common(10+sel)[0],ln=(k,v,c)=>`<div class="row"><span>${k}</span>${bar(v,c)}<span>${Math.round(v)}</span></div>`,low=v=>v<30?'#d2381f':'#2b6a1d';
-  $('fh').textContent=P[sel][0]+(nm&&nm[1]>4?`, que chamam de “${nm[0]}”`:', ainda sem nome comum');
-  const cr=debts.filter(d=>d.t==sel).reduce((s,d)=>s+d.v,0);
-  $('ficha').innerHTML=`<div class="two"><div><h3>Corpo</h3>${ln('Saúde',a.sa,low(a.sa))}${ln('Saciedade',a.fo,low(a.fo))}${ln('Energia',a.en,low(a.en))}${ln('Humor',a.hu,low(a.hu))}</div><div><h3>Temperamento</h3>${ln('Ambição',a.tr.amb*100)}${ln('Generosidade',a.tr.gen*100)}${ln('Sociável',a.tr.soc*100)}${ln('Paciência',a.tr.pac*100)}</div><div><h3>Habilidades</h3>${ln('Plantio',a.sk.pl*100)}${ln('Negociação',a.sk.ng*100)}</div><div><h3>Posses</h3><p>${mo(a.m)}, ${mine(a).length} ${mine(a).length==1?'lote':'lotes'}, ${a.tl} de 3 ferramentas<br>${[0,1,2].map(g=>a.s[g]?qt(g,a.s[g]):0).filter(Boolean).join(', ')||'Despensa vazia'}<br>${owes(a)?'Deve '+mo(owes(a)):'Sem dívidas'}${cr?`, tem ${cr} a receber`:''}</p></div></div>`;
-  const W_=A.map(x=>[x.i,worth(x)]).sort((x,y)=>y[1]-x[1]),mx=Math.max(1,W_[0][1]);
-  $('rich').innerHTML=W_.map(([i,v])=>`<div class="row"><span>${sw(i)}</span>${bar(v/mx*100)}<span>${v}, ${mine(A[i]).length} ${mine(A[i]).length==1?'lote':'lotes'}</span></div>`).join('');
-  chart($('gc'),[[3,'Gini',getComputedStyle(document.documentElement).getPropertyValue('--red')]],100,'');
-  chart($('pc'),[[0,'Trigo','#8a6200'],[1,'Cenoura','#c23a10'],[2,'Abóbora','#2b6a1d']],14,'');
-  $('mk').textContent=`Estoque: ${[0,1,2].map(g=>qt(g,mk.s[g]).replace('0 saco ','0 sacos ')).join(', ')}. O caixa da cidade tem ${mo(mk.m)}. Um lote novo custa ${landP()}${plots.some(p=>p.o<0)?` e restam ${plots.filter(p=>p.o<0).length}.`:', mas acabaram: agora só comprando de alguém.'}`;
-  const xy=i=>{const z=i/N*Math.PI*2-Math.PI/2;return[220+150*Math.cos(z),196+150*Math.sin(z)]};let e='';
-  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const v=aff[i*N+j],on=i==sel||j==sel;if(!met[i*N+j]||Math.abs(v)<.03)continue;const[a,b]=xy(i),[c,d]=xy(j);e+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${v>0?'#1f5fa8':'#d2381f'}" stroke-width="${1+Math.abs(v)*8}" opacity="${on?1:.22}" ${v<0?'stroke-dasharray="6 5"':''}/>`}
-  $('net').innerHTML=e+P.map((p,i)=>{const[x,y]=xy(i);return`<g data-i="${i}"><rect x="${x-14}" y="${y-14}" width="28" height="28" fill="${p[1]}" stroke="#2a1f1a" stroke-width="${i==sel?6:3}"/><text x="${x}" y="${y<190?y-22:y+32}" text-anchor="middle">${p[0]}</text></g>`}).join('');
-  $('rel').innerHTML=P.map((_,j)=>j).filter(j=>j!=sel).sort((a,b)=>aff[k2(sel,b)]-aff[k2(sel,a)]).map(j=>{const v=aff[k2(sel,j)];return`<div class="row"><span>${sw(j)}</span><div class="bar mid"><i style="left:${v<0?50+v*50:50}%;width:${Math.abs(v)*50}%;${v<0?'background:#d2381f':''}"></i></div><span>${mood(sel,j)}</span></div>`}).join('');
-  $('lex').innerHTML=Array.from({length:NM},(_,m)=>{const w=common(m)[0];return`<div class="row"><span>${m<10||m>19?thing(m):sw(m-10)}</span>${bar(w?w[1]*10:0)}<span>${w?`<b>${w[0]}</b> ${w[1]}`:'sem palavra'}</span></div>`}).join('');
+  const hh=hour(),vs=V();cards();if(!A[sel]||!A[sel].vivo)sel=vs[0]?.i??sel;
+  $('clock').textContent=vs.length?`Dia ${day()}, ${String(hh|0).padStart(2,'0')}h, ${['tempo bom','chuva','seca'][sky]}.`:'A cidade ficou vazia. Recomece do zero para outra sociedade.';
+  if(seen!==ver){seen=ver;$('log').innerHTML=log.filter(e=>filt=='all'||e.k==filt).filter(e=>e.l.length).slice(0,45).map(e=>'<li>'+(e.p?`<div class="hd">${sw(e.p[0])} e ${sw(e.p[1])}</div>`:'')+e.l.map(l=>`<div class="r-${l[3]||'x'}">${e.p?`<i class="sw" style="background:${P[l[0]][1]}"></i>`:sw(l[0])+(e.k=='men'&&l[3]!='age'?': ':' ')}${l[1]?`<b>${esc(l[1])}</b> `:''}${esc(l[2])}</div>`).join('')+'</li>').join('')||'<li>Nada por enquanto.</li>'}
+  const pc=st.win.length?Math.round(100*st.win.reduce((a,b)=>a+b,0)/st.win.length):0,G=Math.round(gini()*100),cs=vs.filter(a=>a.cj>a.i).length;
+  set('kpi',[[vs.length,vs.length==1?'habitante':'habitantes'],[Math.round(bemG()),'bem-estar médio, de 100'],[cs,cs==1?'casal':'casais'],[st.nas,st.nas==1?'nascimento':'nascimentos'],[st.mor,st.mor==1?'partida':'partidas'],[st.sai,'saídas da realidade']].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join(''));
+  $('go').disabled=!LLM||mente.on||fila.length>12||!vs.length;$('stop').hidden=!mente.on;$('stat').textContent=mente.msg||(fila.length?`Ainda por viver: ${fila.length} acontecimentos.`:LLM===undefined?'Aqui eles vivem só com as redes neurais. As mentes funcionam ao abrir a página no Claude.':LLM?(st.cap?'Agora só as redes neurais decidem.':'Por enquanto só as redes neurais decidem. Chame um capítulo para a LLM viver os habitantes.'):'Conectando ao Claude…');
+  if(!vs.length)return;
+  for(const a of vs){const b=$('a'+a.i);b.setAttribute('aria-pressed',a.i==sel);b.querySelector('em').textContent=`${a.id|0} anos`;b.querySelector('span').textContent=a.act}
+  const a=A[sel],nm=common(pm(sel))[0],ln=(k,v,c)=>`<div class="row"><span>${k}</span>${bar(v,c)}<span>${Math.round(v)}</span></div>`,lw=v=>v<30?'#d2381f':'#2b6a1d',s=spouse(a),nl=l=>l.map(o=>esc(name(o))).join(' e ');
+  $('fh').textContent=name(a)+(a.papel?', '+a.papel:'');const cr=debts.filter(d=>d.t==sel).reduce((s,d)=>s+d.v,0);
+  set('ficha',`<p>${a.id|0} anos${a.doe?', doente':''}. ${s?'Vive com '+esc(name(s)):'Sem par'}${kids(a).length?', '+(kids(a).length>1?'filhos: ':'um filho ou filha: ')+nl(kids(a)):''}${parents(a).length?'. Nasceu de '+nl(parents(a)):''}. ${nm&&nm[1]>4?`Na língua deles se diz “${esc(nm[0])}”.`:''}${a.quer?`<br><strong>Quer:</strong> ${esc(a.quer)}`:''}</p><div class="two"><div><h3>Corpo</h3>${ln('Saúde',a.sa,lw(a.sa))}${ln('Saciedade',a.fo,lw(a.fo))}${ln('Energia',a.en,lw(a.en))}${ln('Humor',a.hu,lw(a.hu))}</div><div><h3>Temperamento</h3>${ln('Ambição',a.tr.amb*100)}${ln('Generosidade',a.tr.gen*100)}${ln('Sociável',a.tr.soc*100)}${ln('Curiosidade',a.tr.cur*100)}</div><div><h3>Cabeça e mãos</h3>${ln('Plantio',a.sk.pl*100)}${ln('Negociação',a.sk.ng*100)}${ln('Duvida do real',a.luc*100,'#7a3a9a')}</div><div><h3>Posses</h3><p>${mo(a.m)}, ${mine(a).length} ${mine(a).length==1?'lote':'lotes'}, ${a.tl} de 3 ferramentas<br>${[0,1,2].map(g=>a.s[g]?qt(g,a.s[g]):0).filter(Boolean).join(', ')||'Despensa vazia'}<br>${owes(a)?'Deve '+mo(owes(a)):'Sem dívidas'}${cr?`, tem ${cr} a receber`:''}</p></div></div>${a.mem.length?`<h3>Lembranças</h3><ul class="mem">${a.mem.slice(-6).reverse().map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}`);
+  if(a.see){const cell=(v,k)=>`<i title="${k}" style="background:${v>=0?'#1f5fa8':'#d2381f'};opacity:${cl(.08+Math.abs(v)*.9)}"></i>`,q=a.see[3],mx=Math.max(...q),e=q.map(v=>Math.exp((v-mx)*4)),z=e.reduce((x,y)=>x+y,0);
+    set('brain',`<p class="note">O que ${esc(name(a))} sentiu na última decisão entra em cima, passa por duas camadas e vira vontade. ${a.N.xp} decisões vividas ou herdadas.</p><h3>${IN} sensações</h3><div class="nn">${a.see[0].map(v=>cell(v,'sensação')).join('')}</div><h3>56 neurônios</h3><div class="nn">${[...a.see[1],...a.see[2]].map(v=>cell(v/1.5,'neurônio')).join('')}</div><h3>Vontades mais fortes</h3>${q.map((v,i)=>[e[i]/z*100,i]).sort((x,y)=>y[0]-x[0]).slice(0,6).map(([v,i])=>`<div class="row want"><span>${AC[i]}${i==a.last?' (fez)':''}</span>${bar(v,i==a.last?'#d2381f':'')}<span>${Math.round(v)}%</span></div>`).join('')}`)}
+  else set('brain','<p class="note">Ainda sem decisões próprias. Bebês seguem os pais até os 4 anos.</p>');
+  const cas=vs.filter(a=>a.cj>a.i);
+  set('fam',(cas.length?cas.map(a=>{const b=A[a.cj],f=kids(a).filter(k=>k.pais.includes(b.uid));return`<li>${sw(a.i)} e ${sw(b.i)}${f.length?`<br>filhos: ${f.map(k=>sw(k.i)).join(', ')}`:''}</li>`}).join(''):'<li>Ninguém está casado.</li>'));
+  set('mor',mortos.length?mortos.slice(0,12).map(m=>`<li><i class="sw" style="background:${m.c}"></i>${esc(m.n)}, ${m.id} anos, dia ${m.dia}<br><span>${esc(m.causa)}</span></li>`).join(''):'<li>Ninguém partiu ainda.</li>');
+  set('cron',cron.length?cron.slice().reverse().slice(0,12).map(c=>`<li><b>Dia ${c.d}</b> ${esc(c.t)}</li>`).join(''):'<li>A história começa quando você chamar o primeiro capítulo.</li>');
+  set('fun',ideias.length?ideias.slice(0,14).map(i=>`<li><b>${esc(i.nome)}</b> ${esc(i.tipo)}, por ${esc(i.de)} no dia ${i.d}<br>${esc(i.t)}</li>`).join(''):'<li>Nenhuma lei, crença, festa ou escola por enquanto.</li>');
+  const W_=vs.filter(adult).map(x=>[x.i,worth(x)]).sort((x,y)=>y[1]-x[1]),mx=Math.max(1,W_[0]?.[1]||1);
+  set('rich',W_.map(([i,v])=>`<div class="row"><span>${sw(i)}</span>${bar(v/mx*100)}<span>${v}, ${mine(A[i]).length} ${mine(A[i]).length==1?'lote':'lotes'}</span></div>`).join(''));
+  chart($('gc'),[[4,'Bem-estar','#2b6a1d'],[3,'Gini','#d2381f'],[5,'Pessoas','#1f5fa8']],100);
+  chart($('pc'),[[0,'Trigo','#8a6200'],[1,'Cenoura','#c23a10'],[2,'Abóbora','#2b6a1d']],14);
+  $('mk').textContent=`Estoque: ${[0,1,2].map(g=>qt(g,mk.s[g]).replace('0 saco ','0 sacos ').replace(/^0 (cenoura|abóbora)$/,'0 $1s')).join(', ')}. Caixa da cidade: ${mo(mk.m)}. Lotes livres: ${plots.filter(p=>p.o<0).length}, a ${mo(landP())}. Negócios fechados até hoje: ${st.deals}. Trabalhos pagos: ${st.jobs}.`;
+  const n=vs.length,ix=new Map(vs.map((a,k)=>[a.i,k])),xy=i=>{const z=ix.get(i)/n*Math.PI*2-Math.PI/2;return[220+155*Math.cos(z),196+155*Math.sin(z)]};let e='';
+  for(const p of vs)for(const o of vs)if(o.i>p.i){const v=af(p,o),on=p.i==sel||o.i==sel,m=p.cj==o.i;if(!m&&Math.abs(v)<.05)continue;const[a,b]=xy(p.i),[c,d]=xy(o.i);e+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${m?'#c2408a':v>0?'#1f5fa8':'#d2381f'}" stroke-width="${m?6:1+Math.abs(v)*7}" opacity="${on||m?1:.2}" ${v<0&&!m?'stroke-dasharray="6 5"':''}/>`}
+  set('net',e+vs.map(p=>{const[x,y]=xy(p.i),z=p.id<14?9:13;return`<g data-i="${p.i}"><rect x="${x-z}" y="${y-z}" width="${2*z}" height="${2*z}" fill="${P[p.i][1]}" stroke="#2a1f1a" stroke-width="${p.i==sel?6:3}"/><text x="${x}" y="${y<190?y-20:y+30}" text-anchor="middle">${esc(name(p).slice(0,11))}</text></g>`}).join(''));
+  set('rel',vs.map(o=>o.i).filter(j=>j!=sel).sort((x,y)=>aff[k2(sel,y)]-aff[k2(sel,x)]).map(j=>{const v=aff[k2(sel,j)];return`<div class="row"><span>${sw(j)}</span><div class="bar mid"><i style="left:${v<0?50+v*50:50}%;width:${Math.abs(v)*50}%;${v<0?'background:#d2381f':''}"></i></div><span>${mood(sel,j)}</span></div>`}).join(''));
+  $('lx').textContent=`A palavra mais usada para cada coisa e quantos dos ${n} já a usam. Se entenderam em ${pc}% das últimas 60 falas.`;
+  set('lex',[...Array(10).keys(),...Array.from({length:11},(_,k)=>20+k),...vs.map(a=>pm(a.i))].map(m=>{const w=common(m)[0],p=m<10||(m>19&&m<31)?-1:m<20?m-10:m-21;return`<div class="row"><span>${p<0?thing(m):sw(p)}</span>${bar(w?w[1]/n*100:0)}<span>${w?`<b>${esc(w[0])}</b> ${w[1]}`:'sem palavra'}</span></div>`}).join(''));
 }
+// ---------- fora da realidade: andam por cima da página ----------
+const fo_=new Map,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function foraFrame(d){for(const a of A){let o=fo_.get(a.uid);if(!a.vivo||!a.fora){if(o){o.el.remove();fo_.delete(a.uid)}continue}
+    if(!o){const el=document.createElement('div');el.className='out';el.innerHTML='<div class="b"><b></b><span></span></div><canvas width="16" height="22"></canvas>';document.body.append(el);const r=cv.getBoundingClientRect();o={el,x:r.left+r.width*.52,y:r.bottom+4,tx:0,ty:0,w:0,g:el.querySelector('canvas').getContext('2d')};fo_.set(a.uid,o)}
+    const W_=innerWidth-60,H_=innerHeight-90;if(!o.tx||(o.w-=d)<0){const c=cv.getBoundingClientRect();for(let k=0;k<12;k++){o.tx=20+R()*W_;o.ty=70+R()*H_;if(o.tx+44<c.left||o.tx>c.right||o.ty+60<c.top||o.ty>c.bottom)break}o.w=5+R()*7}
+    const dx=o.tx-o.x,dy=o.ty-o.y,l=Math.hypot(dx,dy),mv=l>3&&!(a.b)&&!calm;if(mv){o.x+=dx/l*70*d;o.y+=dy/l*70*d;a.f+=d*7;a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:3):(dy>0?0:1)}else if(l>3&&calm){o.x=o.tx;o.y=o.ty}
+    o.g.clearRect(0,0,16,22);gente1(o.g,a,0,4,a.b?0:a.dir,mv);o.el.style.transform=`translate(${o.x|0}px,${o.y|0}px)`;
+    const b=o.el.firstChild;b.style.visibility=a.b?'visible':'hidden';if(a.b){b.children[0].textContent=a.b.w;b.children[1].textContent=a.b.g;b.style.left=cl(16-b.offsetWidth/2,8-o.x,innerWidth-8-o.x-b.offsetWidth)+'px'}}}
 // ---------- controle ----------
 function ui(){$('play').textContent=run?'Pausar':'Continuar';document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s==speed));document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==filt));$('tax').value=tax}
 $('play').onclick=()=>{run=!run;ui()};document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;run=true;ui()});
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;seen=-1;ui();panel()});
 $('tax').onchange=e=>{tax=+e.target.value;save()};
-$('zero').onclick=()=>{reset();seen=-1;run=true;ui();panel();save()};
-cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W-.5,y=(e.clientY-b.top)/b.height*H-.3;const n=A.map(a=>[Math.hypot(a.x-x,a.y-y),a.i]).sort((a,b)=>a[0]-b[0])[0];if(n[0]<1.6){sel=n[1];panel()}};
-const KEY='cidade-dos-dez-2',OLD='cidade-dos-dez-1',KEEP=['v','m','s','sa','fo','en','hu','tr','sk','job','nosell','tl'];
-const dump=()=>({a:A.map(a=>({x:Math.round(a.x),y:Math.round(a.y),...Object.fromEntries(KEEP.map(k=>[k,a[k]]))})),aff,met,cool,log,st,t,plots,mk,debts,hist,sky,tax,sel});
+$('mind').onsubmit=e=>{e.preventDefault();if($('go').disabled)return;const v=$('voz').value;$('voz').value='';capitulo(v);panel()};$('stop').onclick=()=>ctl?.abort();
+let certeza=0;$('zero').onclick=()=>{if(performance.now()-certeza>4000||!certeza){certeza=performance.now();$('zero').textContent='Apagar tudo? Toque de novo';setTimeout(()=>$('zero').textContent='Recomeçar do zero',4000);return}
+  certeza=0;$('zero').textContent='Recomeçar do zero';ctl?.abort();fila=[];roda=[];nasce();seen=-1;elenco='';run=true;ui();panel();save()};
+cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W-.5,y=(e.clientY-b.top)/b.height*H-.3,n=here().map(a=>[Math.hypot(a.x-x,a.y-y),a.i]).sort((a,b)=>a[0]-b[0])[0];if(n&&n[0]<1.6){sel=n[1];panel()}};
+// pesos das redes em texto compacto
+const enc=N=>{const w=[N.q,N.o,N.r].flatMap(n=>n.W.flatMap(x=>Array.from(x))),b=new Uint8Array(new Int16Array(w.map(v=>cl(Math.round(v*4096),-32767,32767))).buffer);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
+const dec=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),v=new Int16Array(b.buffer),N=brain();let k=0;for(const n of[N.q,N.o,N.r])for(const w of n.W)for(let i=0;i<w.length;i++)w[i]=v[k++]/4096;if(k!=v.length)throw 0;return N};
+const INSTINTO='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';
+const instinto=()=>{const N=child(dec(INSTINTO));N.xp=2000;return N};
+function nasce(){reset(null);for(const a of A)a.N=instinto()}
+const KEY='cidade-dos-dez-3',KEEP=['i','uid','vivo','id','cj','pais','doe','luc','papel','quer','mem','v','m','s','sa','fo','en','hu','tr','sk','job','tl','fim','fora'];
+const dump=()=>({p:P,a:A.map(a=>({x:Math.round(a.x),y:Math.round(a.y),...Object.fromEntries(KEEP.map(k=>[k,a[k]])),...(a.vivo?{n:enc(a.N),xp:a.N.xp}:{})})),aff:aff.map(v=>+v.toFixed(3)),met,cool,log,st,t,plots,mk,debts,hist,sky,tax,sel,mortos,ideias,cron,uid,voz:$('voz').value,fila:[...roda.map(({g,w,max,anda,fim,...o})=>o),...fila]});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch{}}
 const place=(a,x,y)=>{const p=free(x,y)?[x,y]:near(14,10,5);a.x=p[0];a.y=p[1]};
-function load(s){try{if(!s||s.a.length!=N)return false;reset();s.a.forEach((o,i)=>{const {x,y,...r}=o;Object.assign(A[i],r);place(A[i],x,y)});({aff,met,cool,log,st,t,plots,mk,debts,hist,sky,tax,sel}=s);plots.forEach(p=>p.busy=-1);return true}catch{return false}}
-// a sociedade da versão anterior mantém língua e relações
-function inherit(s){try{if(!s||s.v.length!=N)return false;reset();s.v.forEach((o,i)=>{place(A[i],o[0],o[1]);o[2].forEach((l,m)=>A[i].v[m]=l)});({aff,met}=s);st.talks=s.st.talks;return true}catch{return false}}
+function load(s){try{if(!s||!s.a.length)return false;reset(null);P.length=0;s.p.forEach(p=>P.push(p));uid=s.uid;
+  A=s.a.map(o=>{const {x,y,n,xp,...r}=o,a=person(r.i,r);a.N=n?dec(n):instinto();if(xp)a.N.xp=xp;A[r.i]=a;if(a.vivo&&!a.fora)place(a,x,y);else a.x=a.y=-99;if(a.fora)a.mode='fora';return a});
+  ({aff,met,cool,log,st,t,plots,mk,debts,hist,sky,tax,sel,mortos,ideias,cron,uid}=s);fila=s.fila||[];$('voz').value=s.voz||'';plots.forEach(p=>p.busy=-1);return true}catch(e){return false}}
+// sociedades das versões anteriores continuam: língua, afetos, moedas, terras
+const abre=m=>{const o=Array(MAX*MAX).fill(0);for(let i=0;i<10;i++)for(let j=i+1;j<10;j++)o[i*MAX+j]=m[i*10+j]||0;return o};
+function herda(b,c){try{const s=b||c;if(!s)return false;nasce();if(b){if(b.a.length!=10)return false;b.a.forEach((o,i)=>{const a=A[i];for(const k of['m','s','sa','fo','en','hu','sk','tl'])if(o[k]!=null)a[k]=o[k];Object.assign(a.tr,o.tr);o.v.forEach((l,m)=>a.v[m]=l);if(o.job)a.m+=o.job.w;place(a,o.x,o.y);a.sa=Math.max(a.sa,60);a.fo=Math.max(a.fo,50)});
+    ({plots,mk,debts,sky,tax,sel}=b);t=b.t;plots.forEach(p=>{p.busy=-1;p.q??=1});for(const k of['talks','win','deals','jobs','vol'])st[k]=b.st[k]??st[k]}
+  else{if(c.v.length!=10)return false;c.v.forEach((o,i)=>{place(A[i],o[0],o[1]);o[2].forEach((l,m)=>A[i].v[m]=l)});st.talks=c.st.talks}
+  aff=abre(s.aff);met=abre(s.met);return true}catch{return false}}
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-if(!load(get(KEY))&&!inherit(get(OLD))){reset();for(let i=0;i<3600;i++)step(1/30)}
-run=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-addEventListener('pagehide',save);setInterval(save,10000);window.claude?.hot?.snapshot?.(()=>{save();return{}});
+if(!load(get(KEY))&&!herda(get('cidade-dos-dez-2'),get('cidade-dos-dez-1'))){nasce();for(let i=0;i<1800;i++)step(1/30)}
+run=!calm;addEventListener('pagehide',save);setInterval(save,10000);window.claude?.hot?.snapshot?.(()=>{save();return{}});
 let last=performance.now(),acc=0;
-function frame(n){const d=Math.min(.1,(n-last)/1000);last=n;if(run){acc+=d*speed;while(acc>1/30){step(1/30);acc-=1/30}}draw();requestAnimationFrame(frame)}
-ui();panel();setInterval(()=>{if(run)panel()},400);requestAnimationFrame(frame);
-window.cidade={step,panel,dump,money,gini,worth,reset,get st(){return st},get A(){return A},get plots(){return plots},get debts(){return debts},get log(){return log},set tax(v){tax=v}};
+function frame(n){const d=Math.min(.1,(n-last)/1000);last=n;if(run){acc+=d*speed;const lim=performance.now()+24;while(acc>1/30){step(1/30);acc-=1/30;if(performance.now()>lim){acc=0;break}}foraFrame(d)}draw();requestAnimationFrame(frame)}
+ui();panel();setInterval(()=>{if(run||mente.on)panel()},400);requestAnimationFrame(frame);
+if(window.claude?.use)window.claude.use('sample').then(s=>{LLM=s||undefined;panel()},()=>{LLM=undefined;panel()});else{LLM=undefined;panel()}
+window.cidade={step,panel,dump,money,prompt_,recebe,capitulo,V,wed,birth,die,leave,mine,save,get fila(){return fila},get roda(){return roda},get st(){return st},get A(){return A},get log(){return log},get ideias(){return ideias},get mortos(){return mortos},get cron(){return cron}};
 }
 </script></body></html>
