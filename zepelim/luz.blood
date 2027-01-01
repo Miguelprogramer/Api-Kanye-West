@@ -1,0 +1,394 @@
+namespace filme
+
+// O raio de luz: o que ele acerta, a sombra, o material e a cor final.
+
+@derive(Copy)
+pub struct Fio { pub a: math.Vec3, pub b: math.Vec3, pub r: f32, pub cor: math.Vec3 }
+
+pub struct Cena {
+    pub obra: Obra
+    pub gente: Vec<Boneco>
+    pub fios: Vec<Fio>
+    pub letras: Vec<u8>
+    pub hora: f32
+    pub arco: f32
+    pub olho: math.Vec3
+    pub dir: math.Vec3
+    pub lado: math.Vec3
+    pub cima: math.Vec3
+    pub zoom: f32
+    pub foco: f32
+    pub borra: f32
+}
+
+@derive(Copy)
+pub struct Ponto { pub cor: math.Vec3, pub t: f32, pub id: f32 }
+
+pub fn no_zep(o: Obra, p: math.Vec3) -> math.Vec3 { zep_dir(o, p.sub(o.pos)) }
+pub fn zep_dir(o: Obra, d: math.Vec3) -> math.Vec3 {
+    let q = gira_y(d, 0.0 - o.rumo)
+    let (s, c) = o.arfa.sin_cos()
+    v(q.x * c + q.y * s, q.y * c - q.x * s, q.z)
+}
+pub fn zep_mundo(o: Obra, d: math.Vec3) -> math.Vec3 {
+    let (s, c) = o.arfa.sin_cos()
+    gira_y(v(d.x * c - d.y * s, d.y * c + d.x * s, d.z), o.rumo)
+}
+
+@derive(Copy)
+pub struct Toque { pub t: f32, pub o: u32, pub i: u64, pub m: u32 }
+
+pub fn acha(c: Cena, o: math.Vec3, d: math.Vec3, limite: f32) -> Toque {
+    let r = Toque { t: limite, o: 0, i: 0, m: 0 }
+    // pessoas
+    let i: u64 = 0
+    while i < c.gente.len() {
+        let b = c.gente[i]
+        let ol = no_boneco(b, o)
+        let dl = gira_y(d, 0.0 - b.rumo)
+        let (a, z) = cabe_boneco(ol, dl)
+        if z > a && a < r.t {
+            let t = a
+            for _ in 0..80u64 {
+                let q = d_boneco(ol.add(dl.scale(t)), b)
+                if q.d < 0.0005 * t.max(1.0) { if t < r.t { r = Toque { t, o: 1, i, m: q.m } }; break }
+                t = t + q.d * 0.85
+                if t > z || t > r.t { break }
+            }
+        }
+        i += 1
+    }
+    // zepelim
+    let ob = c.obra
+    if ob.aneis > 0.0 {
+        let ol = no_zep(ob, o)
+        let dl = zep_dir(ob, d)
+        let (p1, p2) = limites(ob)
+        let (a, z) = trecho(ol, dl, p1, p2)
+        if z > a && a < r.t {
+            let t = a
+            for _ in 0..150u64 {
+                let q = d_zep(ol.add(dl.scale(t)), ob)
+                if q < 0.0006 * t.max(1.0) { if t < r.t { r = Toque { t, o: 2, i: 0, m: 0 } }; break }
+                t = t + q * 0.86
+                if t > z || t > r.t { break }
+            }
+        }
+    }
+    if ob.berco > 0.0 {
+        let (a, z) = trecho(o, d, v(-7.3, 0.0, -2.8), v(4.3, 2.25, 2.8))
+        if z > a && a < r.t {
+            let t = a
+            for _ in 0..70u64 {
+                let q = d_berco(o.add(d.scale(t)))
+                if q < 0.0006 * t.max(1.0) { if t < r.t { r = Toque { t, o: 3, i: 0, m: 0 } }; break }
+                t = t + q * 0.9
+                if t > z || t > r.t { break }
+            }
+        }
+    }
+    let (a, z) = trecho(o, d, TRALHA_A, TRALHA_B)
+    if z > a && a < r.t {
+        let t = a
+        for _ in 0..80u64 {
+            let q = d_tralha(o.add(d.scale(t)))
+            if q.d < 0.0006 * t.max(1.0) { if t < r.t { r = Toque { t, o: 4, i: 0, m: q.m } }; break }
+            t = t + q.d * 0.95
+            if t > z || t > r.t { break }
+        }
+    }
+    let (a2, z2) = trecho(o, d, HANGAR_A, HANGAR_B)
+    if z2 > a2 && a2 < r.t {
+        let t = a2
+        for _ in 0..90u64 {
+            let q = d_hangar(o.add(d.scale(t)))
+            if q < 0.001 * t.max(1.0) { if t < r.t { r = Toque { t, o: 5, i: 0, m: 0 } }; break }
+            t = t + q
+            if t > z2 || t > r.t { break }
+        }
+    }
+    r
+}
+
+/// Quanto do sol chega em p, com borda macia.
+pub fn sombra(c: Cena, p: math.Vec3, arvore: bool) -> f32 {
+    let m: f32 = 1.0
+    if arvore && arvores(p, SOL, 30.0, 3).t > 0.0 { m = 0.1 }
+    let i: u64 = 0
+    while i < c.gente.len() {
+        let b = c.gente[i]
+        let ol = no_boneco(b, p)
+        let dl = gira_y(SOL, 0.0 - b.rumo)
+        let (a, z) = cabe_boneco(ol, dl)
+        if z > a {
+            let t = a.max(0.015)
+            for _ in 0..100u64 {
+                let q = d_vulto(ol.add(dl.scale(t)), b)
+                m = m.min(17.0 * q / t + 0.02)
+                if m < 0.03 || t > z { break }
+                // passos curtos só perto da borda da sombra, para ela sair lisa
+                t = t + (q * (if 17.0 * q < 1.3 * t { 0.26 } else { 0.75 })).max(0.01)
+            }
+            if m < 0.03 { return 0.0 }
+        }
+        i += 1
+    }
+    let ob = c.obra
+    if ob.aneis > 0.0 {
+        let ol = no_zep(ob, p)
+        let dl = zep_dir(ob, SOL)
+        let (p1, p2) = limites(ob)
+        let (a, z) = trecho(ol, dl, p1, p2)
+        if z > a {
+            let t = a.max(0.05)
+            for _ in 0..56u64 {
+                let q = d_zep(ol.add(dl.scale(t)), ob)
+                m = m.min(20.0 * q / (t + 0.6) + 0.03)
+                if m < 0.04 || t > z { break }
+                t = t + q.max(0.05)
+            }
+            if m < 0.04 { return 0.0 }
+        }
+    }
+    if ob.berco > 0.0 {
+        let (a, z) = trecho(p, SOL, v(-7.3, 0.0, -2.8), v(4.3, 2.25, 2.8))
+        if z > a {
+            let t = a.max(0.03)
+            for _ in 0..30u64 {
+                let q = d_berco(p.add(SOL.scale(t)))
+                m = m.min(18.0 * q / (t + 0.3) + 0.02)
+                if m < 0.03 || t > z { break }
+                t = t + q.max(0.04)
+            }
+        }
+    }
+    let (a, z) = trecho(p, SOL, TRALHA_A, TRALHA_B)
+    if z > a {
+        let t = a.max(0.03)
+        for _ in 0..30u64 {
+            let q = d_tralha(p.add(SOL.scale(t))).d
+            m = m.min(16.0 * q / (t + 0.3) + 0.02)
+            if m < 0.03 || t > z { break }
+            t = t + q.max(0.03)
+        }
+    }
+    let (a2, z2) = trecho(p, SOL, HANGAR_A, HANGAR_B)
+    if z2 > a2 {
+        let t = a2.max(0.2)
+        for _ in 0..40u64 {
+            let q = d_hangar(p.add(SOL.scale(t)))
+            m = m.min(24.0 * q / (t + 1.0))
+            if m < 0.03 || t > z2 { break }
+            t = t + q.max(0.15)
+        }
+    }
+    let g = grampo(m, 0.0, 1.0)
+    g * g * (3.0 - 2.0 * g)
+}
+
+/// Junta sol, céu, luz que volta do chão, reflexo e brilho.
+pub fn ilumina(m: Mat, n: math.Vec3, d: math.Vec3, luz: f32, oc: f32, hora: f32) -> math.Vec3 {
+    let nl = n.dot(SOL)
+    let direto = nl.max(0.0) * luz
+    let ambiente = mix(v(0.34, 0.3, 0.22), v(0.5, 0.62, 0.82), n.y * 0.5 + 0.5).scale(oc * 0.82)
+    let c = m.cor.mul(COR_SOL.scale(direto).add(ambiente))
+    if m.pele > 0.0 {
+        // luz que entra na pele e sai avermelhada perto da sombra
+        let dobra = ((nl + 0.35) / 1.35).max(0.0) - nl.max(0.0)
+        c = c.add(m.cor.mul(v(2.1, 0.75, 0.42)).scale(dobra * m.pele * (0.35 + 0.65 * luz) * oc))
+    }
+    let vista = (0.0 - d.dot(n)).max(0.0)
+    let g = 1.0 - vista
+    let fres = g * g * g * g * g
+    let ref = d.sub(n.scale(2.0 * d.dot(n)))
+    let espelho = if ref.y > -0.02 {
+        mix(v(0.14, 0.22, 0.12), ceu(ref, false, hora), suave(-0.02, 0.07, ref.y))
+    } else {
+        mix(v(0.14, 0.22, 0.12), v(0.33, 0.3, 0.24), suave(0.0, 0.25, 0.0 - ref.y))
+    }
+    if m.metal > 0.0 { c = mix(c, espelho.mul(m.cor).scale(1.45 * oc), m.metal) }
+    c = mix(c, espelho, grampo((m.brilho * 0.5 + fres * (0.25 + m.brilho)) * oc, 0.0, 1.0) * (1.0 - m.metal * 0.6))
+    c = c.add(COR_SOL.scale(ref.dot(SOL).max(0.0).pow(m.polido) * luz * (0.12 + m.brilho * 2.6)))
+    // contorno claro do céu
+    c.add(v(0.55, 0.66, 0.8).scale(g * g * g * 0.16 * (n.y * 0.5 + 0.5) * oc))
+}
+
+pub fn cor_solo(c: Cena, p: math.Vec3, d: math.Vec3, t: f32) -> math.Vec3 {
+    let (base, agua) = solo(p, t)
+    if agua {
+        let k = if t < 150.0 { 1.0 } else { 150.0 / t }
+        let w = v((ruido(p.x * 0.8 + c.hora * 0.5, p.z * 1.6) - 0.5) * 0.09 * k, 1.0, (ruido(p.x * 0.9 + 30.0, p.z * 1.7 - c.hora * 0.6) - 0.5) * 0.09 * k)
+        let n = unit(w)
+        let ref = d.sub(n.scale(2.0 * d.dot(n)))
+        let g = 1.0 - (0.0 - d.dot(n)).max(0.0)
+        let r = ceu(unit(v(ref.x, ref.y.abs(), ref.z)), false, c.hora).scale(0.86)
+        return mix(base, r, 0.2 + 0.75 * g * g * g).add(COR_SOL.scale(ref.dot(SOL).max(0.0).pow(160.0) * 1.5))
+    }
+    let luz = sombra(c, p.add(v(0.0, 0.01, 0.0)), true)
+    // escurece de leve onde algo encosta no chão
+    let oc: f32 = 1.0
+    let i: u64 = 0
+    while i < c.gente.len() {
+        let b = c.gente[i]
+        let q = hip(p.x - b.pos.x, p.z - b.pos.z)
+        if q < 1.0 { oc = oc * (1.0 - 0.55 * (1.0 - suave(0.1, 0.75, q))) }
+        i += 1
+    }
+    if c.obra.berco > 0.0 && p.x.abs() < 8.5 && p.z.abs() < 4.0 { oc = oc * (0.45 + 0.55 * suave(0.0, 0.5, d_berco(p))) }
+    if p.z > 5.0 && p.z < 10.0 && p.x.abs() < 14.0 { oc = oc * (0.5 + 0.5 * suave(0.0, 0.35, d_tralha(p).d)) }
+    if c.obra.pano > 0.3 {
+        let q = p.sub(c.obra.pos)
+        let perto = 1.0 - suave(4.0, 16.0, c.obra.pos.y)
+        oc = oc * (1.0 - 0.42 * perto * (1.0 - suave(1.0, 7.0, q.z.abs())) * (1.0 - suave(9.0, 16.0, q.x.abs())))
+    }
+    base.mul(COR_SOL.scale(SOL.y * luz).add(v(0.4, 0.5, 0.66).scale(oc * 0.8)))
+}
+
+pub fn folha(c: Cena, a: Arvore, p: math.Vec3) -> math.Vec3 {
+    let k = ruido(p.x * 2.6 + p.y * 2.0, p.z * 2.6 - p.y * 2.3) * 0.6 + ruido(p.x * 7.0 - p.y * 5.0, p.z * 7.0 + p.y * 6.0) * 0.4
+    let n = if a.tronco { a.n } else { unit(a.n.add(v(k - 0.5, k * 0.5, 0.5 - k).scale(0.9))) }
+    let verde = mix(v(0.05, 0.14, 0.035), v(0.2, 0.27, 0.05), k * (0.5 + a.n.y * 0.5))
+    if a.tom > 0.86 { verde = mix(verde, v(0.42, 0.24, 0.05), 0.6) }
+    let base = if a.tronco { v(0.14, 0.09, 0.055) } else { verde }
+    let s = n.dot(SOL).max(0.0)
+    base.mul(COR_SOL.scale(s).add(v(0.3, 0.4, 0.5).scale(0.55 + n.y * 0.4)))
+}
+
+pub fn n_boneco(p: math.Vec3, b: Boneco) -> math.Vec3 {
+    let e: f32 = 0.0022
+    let q = d_boneco(v(p.x + e, p.y - e, p.z - e), b).d
+    let r = d_boneco(v(p.x - e, p.y - e, p.z + e), b).d
+    let s = d_boneco(v(p.x - e, p.y + e, p.z - e), b).d
+    let t = d_boneco(v(p.x + e, p.y + e, p.z + e), b).d
+    unit(v(q - r - s + t, s + t - q - r, r + t - q - s))
+}
+pub fn n_zep(p: math.Vec3, o: Obra) -> math.Vec3 {
+    let e: f32 = 0.006
+    let q = d_zep(v(p.x + e, p.y - e, p.z - e), o)
+    let r = d_zep(v(p.x - e, p.y - e, p.z + e), o)
+    let s = d_zep(v(p.x - e, p.y + e, p.z - e), o)
+    let t = d_zep(v(p.x + e, p.y + e, p.z + e), o)
+    unit(v(q - r - s + t, s + t - q - r, r + t - q - s))
+}
+pub fn d_fixo(a: math.Vec3, qual: u32) -> f32 {
+    if qual == 3 { d_berco(a) } else if qual == 4 { d_tralha(a).d } else { d_hangar(a) }
+}
+pub fn n_fixo(p: math.Vec3, qual: u32) -> math.Vec3 {
+    let e: f32 = 0.005
+    let q = d_fixo(v(p.x + e, p.y - e, p.z - e), qual)
+    let r = d_fixo(v(p.x - e, p.y - e, p.z + e), qual)
+    let s = d_fixo(v(p.x - e, p.y + e, p.z - e), qual)
+    let t = d_fixo(v(p.x + e, p.y + e, p.z + e), qual)
+    unit(v(q - r - s + t, s + t - q - r, r + t - q - s))
+}
+
+/// Hélice de motor borrada pelo giro.
+pub fn cobre(a: f32, b: f32, giro: f32, arco: f32, folga: f32, raio: f32) -> f32 {
+    let r = hip(a, b)
+    if r < 0.08 || r > raio { return 0.0 }
+    let meia = (0.085 / r).min(0.6)
+    let s = arco + (folga / r).max(0.004)
+    let g = gomo(arco_tg(b, a) - giro, 3.0)
+    let dentro = meia.min(g + s * 0.5) - (0.0 - meia).max(g - s * 0.5)
+    grampo(dentro / s, 0.0, 1.0) * grampo((raio - r) / folga.max(0.004), 0.0, 1.0)
+}
+
+pub fn olha(c: Cena, d: math.Vec3, px: f32) -> Ponto {
+    let o = c.olho
+    let lim: f32 = 1400.0
+    let chao = if d.y < -0.0001 { (0.0 - o.y) / d.y } else { lim }
+    let q = acha(c, o, d, chao.min(lim))
+    let perto = q.t
+    let cor = math.Vec3.ZERO
+    let id = q.o.to_f32() * 10.0 + q.m.to_f32() + q.i.to_f32() * 100.0
+    let ob = c.obra
+    if q.o > 0 {
+        let p = o.add(d.scale(q.t))
+        if q.o == 1 {
+            let b = c.gente[q.i]
+            let pl = no_boneco(b, p)
+            let nl = n_boneco(pl, b)
+            let n = gira_y(nl, b.rumo)
+            let m = boneco_mat(pl, b, q.m)
+            let oc = grampo((d_boneco(pl.add(nl.scale(0.06)), b).d / 0.06 + d_boneco(pl.add(nl.scale(0.17)), b).d / 0.17) * 0.5, 0.25, 1.0)
+            oc = oc * (0.6 + 0.4 * suave(0.0, 0.5, p.y))
+            cor = ilumina(m, n, d, sombra(c, p.add(n.scale(0.012)), false), oc, c.hora)
+        } else if q.o == 2 {
+            let pl = no_zep(ob, p)
+            let nl = n_zep(pl, ob)
+            let n = zep_mundo(ob, nl)
+            let m = zep_mat(pl, ob, c.letras)
+            let oc = grampo((d_zep(pl.add(nl.scale(0.15)), ob) / 0.15 + d_zep(pl.add(nl.scale(0.5)), ob) / 0.5) * 0.5, 0.25, 1.0)
+            cor = ilumina(m, n, d, sombra(c, p.add(n.scale(0.03)), false), oc, c.hora)
+            cor = neblina(cor, d, q.t * 0.7)
+            if m.pele > 0.0 { id = id + 3.0 }
+            id = id + comp(m.cor) * 0.5
+        } else {
+            let n = n_fixo(p, q.o)
+            let (m, oc): (Mat, f32) = if q.o == 3 {
+                (mat(v(0.88, 0.55, 0.05).scale(0.92 + 0.1 * ruido(p.x * 5.0, p.y * 5.0 + p.z * 4.0)), 0.05, 50.0), 0.5 + 0.5 * suave(0.0, 1.2, p.y))
+            } else if q.o == 4 {
+                (tralha_mat(p, q.m), grampo(d_tralha(p.add(n.scale(0.15))).d / 0.15, 0.3, 1.0) * (0.55 + 0.45 * suave(0.0, 0.4, p.y)))
+            } else {
+                let dentro = hip(p.y * 1.02, p.z * 0.96) < 11.9
+                (hangar_mat(p), if dentro { mistura(0.14, 0.75, suave(-52.0, -28.0, p.x)) } else { 1.0 })
+            }
+            cor = neblina(ilumina(m, n, d, sombra(c, p.add(n.scale(0.03)), false), oc, c.hora), d, q.t)
+        }
+    } else {
+        let a = arvores(o, d, chao.min(700.0), 75)
+        if a.t > 0.0 {
+            perto = a.t
+            id = 3.0
+            cor = neblina(folha(c, a, o.add(d.scale(a.t))), d, a.t)
+        } else if chao < lim {
+            id = 2.0
+            cor = neblina(cor_solo(c, o.add(d.scale(chao)), d, chao), d, chao)
+        } else {
+            id = 1.0
+            cor = ceu(d, true, c.hora)
+        }
+    }
+    // hélices dos motores
+    if ob.motores > 0.0 && ob.giro != 0.0 {
+        let ol = no_zep(ob, o)
+        let dl = zep_dir(ob, d)
+        for mx in [2.4f32, -4.4] {
+            let t = (mx - 1.17 - ol.x) / dl.x
+            if t > 0.0 && t < perto {
+                let y = ol.y + dl.y * t - MOTOR_Y
+                let z = ol.z + dl.z * t
+                let k = cobre(y, z.abs() - MOTOR_Z - (1.0 - assenta(ob.motores)) * 7.0, ob.giro, c.arco, px * t, 0.95)
+                if k > 0.0 { cor = mix(cor, v(0.13, 0.12, 0.11), k); id = id + k }
+            }
+        }
+    }
+    // cordas e mangueiras: distância exata entre o raio e o segmento
+    let j: u64 = 0
+    while j < c.fios.len() {
+        let f = c.fios[j]
+        let u = f.b.sub(f.a)
+        let w = o.sub(f.a)
+        let uu = u.dot(u).max(0.0001)
+        let ud = u.dot(d)
+        let den = uu - ud * ud
+        let s = grampo((w.dot(u) - w.dot(d) * ud) / den.max(0.0001), 0.0, 1.0)
+        let pt = f.a.add(u.scale(s))
+        let t = pt.sub(o).dot(d)
+        if t > 0.1 && t < perto + 0.1 {
+            let dist = comp(o.add(d.scale(t)).sub(pt))
+            let meio = (px * t * 0.5).max(0.002)
+            let k = grampo((f.r + meio - dist) / (2.0 * meio), 0.0, 1.0)
+            if k > 0.0 { cor = mix(cor, f.cor.scale(1.5), k); id = id + k }
+        }
+        j += 1
+    }
+    Ponto { cor: v(cor.x.min(5.0), cor.y.min(5.0), cor.z.min(5.0)), t: perto, id }
+}
+
+/// Curva de filme e gama.
+pub fn revela(x: f32) -> f32 {
+    let a = x * 0.66
+    let y = grampo(a * (2.51 * a + 0.03) / (a * (2.43 * a + 0.59) + 0.14), 0.0, 1.0)
+    y.pow(0.45454545)
+}

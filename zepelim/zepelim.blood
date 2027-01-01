@@ -1,0 +1,254 @@
+namespace filme
+
+// O zepelim, peça por peça. O eixo é X, com o nariz em +15 e a cauda em -15.
+
+/// Em que ponto está a construção.
+@derive(Copy)
+pub struct Obra {
+    pub aneis: f32   // quantos anéis já desceram (0 a 13)
+    pub vigas: f32   // 0 a 1, do nariz à cauda
+    pub gas: f32     // balões colocados (0 a 12)
+    pub cheio: f32   // quanto estão cheios
+    pub pano: f32    // tecido, 0 a 1
+    pub prata: f32   // verniz, 0 a 1
+    pub lemes: f32
+    pub cabine: f32
+    pub motores: f32
+    pub corte: f32   // janela para ver por dentro
+    pub giro: f32    // ângulo das hélices
+    pub pos: math.Vec3
+    pub arfa: f32    // nariz para cima
+    pub rumo: f32
+    pub berco: f32   // 1 = cavaletes visíveis
+}
+
+pub const RMAX: f32 = 3.4
+pub const PASSO: f32 = 2.2
+pub const PRIMEIRO: f32 = -13.2
+pub const GOMOS: f32 = 18.0
+
+/// Raio do casco em x e a correção de inclinação da superfície.
+pub fn perfil(x0: f32) -> (f32, f32) {
+    let x = grampo(x0, -14.97, 14.97)
+    if x > 2.0 {
+        let f = (x - 2.0) / 13.0
+        let q = raiz(1.0 - f * f).max(0.02)
+        let dr = RMAX * f / 13.0 / q
+        return (RMAX * q, 1.0 / (1.0 + dr * dr).sqrt())
+    }
+    let s = (2.0 - x) / 17.0
+    let q = 1.0 - s * s
+    let dr = RMAX * (1.15 - 0.3 * q) * 2.0 * s / 17.0
+    (RMAX * q * (1.15 - 0.15 * q), 1.0 / (1.0 + dr * dr).sqrt())
+}
+pub fn gomo(a: f32, n: f32) -> f32 {
+    let k = std.f32.TAU / n
+    a - (a / k).round() * k
+}
+
+pub fn d_aneis(p: math.Vec3, o: Obra, ang: f32) -> f32 {
+    let i = grampo(((p.x - PRIMEIRO) / PASSO).round(), 0.0, 12.0)
+    let xi = PRIMEIRO + PASSO * i
+    let dx = p.x - xi
+    let vez = o.aneis - (12.0 - i)
+    if vez <= 0.0 { return 0.95 + (dx.abs() - 1.1).max(0.0) }
+    let (r, _) = perfil(xi)
+    let y = p.y - (1.0 - assenta(vez)) * 12.0
+    let rr = hip(y, p.z)
+    let d = (hip(rr - r, dx) - 0.085).min(hip(rr - r + 0.42, dx) - 0.055)
+    if (rr - r).abs() < 1.0 {
+        // treliça em zigue-zague entre os dois aros
+        let n = (r * 7.0).round().max(8.0)
+        let a = (if vez >= 1.0 { ang } else { arco_tg(y, p.z) }) * n / std.f32.TAU
+        let f = a - a.floor()
+        let z = (f - 0.5).abs() * 2.0
+        let inc = 0.42 * 2.0 * n / (std.f32.TAU * r)
+        d = d.min(hip((rr - r + 0.42 * z) / (1.0 + inc * inc).sqrt(), dx) - 0.035)
+    }
+    if vez < 1.0 {
+        let cabo = hip(dx, p.z.abs() - r * 0.5) - 0.03
+        d = d.min(cabo.max(r * 0.8 - y))
+    }
+    d.min(1.0 + (dx.abs() - 1.1).max(0.0))
+}
+pub fn d_vigas(p: math.Vec3, o: Obra, r: f32, ang: f32, c: f32, k: f32) -> f32 {
+    let g = gomo(ang, GOMOS)
+    let d = hip((r - c) * k, r * g.sin()) - 0.06
+    let fim = 15.0 - 30.2 * o.vigas
+    d.max(fim - p.x).max(p.x.abs() - 14.95)
+}
+pub fn d_gas(p: math.Vec3, o: Obra, ang: f32) -> f32 {
+    let i = grampo(((p.x - PRIMEIRO) / PASSO).floor(), 0.0, 11.0)
+    let dx = p.x - PRIMEIRO - PASSO * (i + 0.5)
+    let vez = grampo(o.gas - (11.0 - i), 0.0, 1.0)
+    if vez <= 0.0 { return 0.5 + (dx.abs() - 1.1).max(0.0) }
+    let (c, _) = perfil(p.x - dx)
+    let nivel = assenta(vez) * (0.56 + 0.44 * o.cheio)
+    let y = p.y - (1.0 - nivel) * c * 0.38
+    let raio = ((c - 0.5) * nivel).max(0.1) - 0.05 * (1.0 - o.cheio * 0.6) * (ang * 9.0).cos().abs()
+    let b = (raio * 0.6).min(0.42)
+    let meia = 0.6 + 0.42 * nivel
+    let qx = dx.abs() - meia + b
+    let qr = hip(y, p.z) - raio + b
+    (qx.max(qr).min(0.0) + hip(qx.max(0.0), qr.max(0.0)) - b) * 0.9
+}
+/// Beirada do tecido: avança ondulando do nariz para a cauda.
+pub fn beira(p: math.Vec3, quanto: f32) -> f32 {
+    15.3 - 31.0 * quanto + 0.16 * (p.y * 2.6).sin() + 0.1 * (p.z * 3.1 + 1.0).sin()
+}
+pub fn d_pano(p: math.Vec3, o: Obra, r: f32, ang: f32, c: f32, k: f32) -> f32 {
+    let meio = std.f32.TAU / GOMOS * 0.5
+    let g = gomo(ang + meio, GOMOS)
+    let face = r * mistura(1.0, g.cos(), 0.8)
+    let d = (face - c - 0.07) * k
+    let ponta = p.x.abs() - 15.0
+    if o.pano >= 1.0 && o.corte <= 0.0 { return d.max(ponta) }
+    d = d.abs() - 0.03
+    d = d.max(beira(p, o.pano) - p.x).max(ponta)
+    if o.corte > 0.0 {
+        let vao = (p.z - 0.15).min(9.6 * o.corte - p.x.abs()).min(2.9 - p.y.abs())
+        d = d.max(vao)
+    }
+    d
+}
+pub fn d_lemes(p: math.Vec3, o: Obra) -> f32 {
+    let sai = (1.0 - assenta(o.lemes)) * 5.0
+    let a = p.y.abs()
+    let b = p.z.abs()
+    let h = a.max(b) - sai
+    let w = a.min(b)
+    let frente = (p.x + 0.62 * h + 6.9) * 0.85
+    let fundo = 0.0 - p.x - 13.0 + 0.1 * h
+    let d = une(frente, 0.0 - une(0.0 - fundo, 0.0 - (h - 4.1), 0.3), 0.001)
+    d = frente.max(fundo).max(h - 4.1).max(0.6 - h)
+    let esp = w - 0.13 + 0.02 * h
+    hip(d.max(0.0), esp.max(0.0)) + d.max(esp).min(0.0) - 0.05
+}
+pub fn d_cabine(p: math.Vec3, o: Obra) -> f32 {
+    let z = p.z - (1.0 - assenta(o.cabine)) * 9.0
+    let q = v(p.x - 7.0, p.y + 3.42, z)
+    let corpo = caixa(q, v(1.9, 0.52, 0.68), 0.34)
+    let nariz = elipse(q.sub(v(1.45, -0.04, 0.0)), v(1.0, 0.47, 0.64))
+    une(corpo, nariz, 0.25)
+}
+pub const MOTOR_Y: f32 = -2.25
+pub const MOTOR_Z: f32 = 3.45
+pub fn d_motores(p: math.Vec3, o: Obra) -> f32 {
+    let z = p.z.abs() - MOTOR_Z - (1.0 - assenta(o.motores)) * 7.0
+    let x = (p.x + 1.0).abs() - 3.4
+    let q = v(if p.x + 1.0 > 0.0 { x } else { 0.0 - x }, p.y - MOTOR_Y, z)
+    let d = elipse(q, v(1.05, 0.42, 0.42))
+    d = une(d, tubo(q, v(-0.9, 0.0, 0.0), v(-1.15, 0.0, 0.0), 0.11), 0.1)
+    d = d.min(tubo(q, v(0.35, 0.2, -0.1), v(0.35, 0.95, -0.95), 0.07)).min(tubo(q, v(-0.35, 0.2, -0.1), v(-0.35, 0.95, -0.95), 0.07))
+    d * 0.95
+}
+
+pub fn d_zep(p: math.Vec3, o: Obra) -> f32 {
+    let d: f32 = 50.0
+    let r = hip(p.y, p.z)
+    let (c, k) = perfil(p.x)
+    let fora = (r - c) * k
+    if fora > 0.55 && o.aneis >= 13.0 {
+        // longe do casco basta saber a folga até ele
+        d = fora - 0.25
+    } else {
+        let ang = arco_tg(p.y, p.z)
+        if o.pano < 1.0 || o.corte > 0.0 {
+            if o.aneis > 0.0 { d = d.min(d_aneis(p, o, ang)) }
+            if o.vigas > 0.0 { d = d.min(d_vigas(p, o, r, ang, c, k)) }
+            if o.gas > 0.0 && fora < 0.3 { d = d.min(d_gas(p, o, ang)) }
+        }
+        if o.pano > 0.0 { d = d.min(d_pano(p, o, r, ang, c, k)) }
+    }
+    if o.lemes > 0.0 { d = d.min(d_lemes(p, o)) }
+    if o.cabine > 0.0 { d = d.min(d_cabine(p, o)) }
+    if o.motores > 0.0 { d = d.min(d_motores(p, o)) }
+    d
+}
+
+/// Caixa que contém tudo o que existe agora, para não gastar conta à toa.
+pub fn limites(o: Obra) -> (math.Vec3, math.Vec3) {
+    let alto: f32 = if o.aneis < 13.0 { 15.0 } else { 4.5 }
+    let lado: f32 = if o.cabine > 0.0 && o.cabine < 1.0 || o.motores > 0.0 && o.motores < 1.0 || o.lemes > 0.0 && o.lemes < 1.0 { 12.0 } else { 4.6 }
+    if o.lemes > 0.0 && o.lemes < 1.0 { alto = 9.5 }
+    (v(-15.2, -4.5, 0.0 - lado), v(15.2, alto, lado))
+}
+
+pub fn zep_mat(p: math.Vec3, o: Obra, letras: [u8]) -> Mat {
+    let d = d_zep(p, o) + 0.006
+    let aluminio = Mat { cor: v(0.62, 0.66, 0.72), brilho: 0.5, polido: 60.0, metal: 0.55, pele: 0.0 }
+    if o.cabine > 0.0 && d_cabine(p, o) <= d {
+        let z = p.z - (1.0 - assenta(o.cabine)) * 9.0
+        let y = p.y + 3.42
+        let x = p.x - 7.0
+        if y > -0.05 && y < 0.28 {
+            let k = (x / 0.62 - (x / 0.62).round()).abs()
+            if x < 1.45 && x > -1.75 && k < 0.38 && z.abs() > 0.5 || x > 1.55 && (z.abs() - 0.02).abs() > 0.05 { return mat(v(0.03, 0.07, 0.1), 0.14, 300.0) }
+        }
+        if y < -0.3 { return mat(v(0.72, 0.07, 0.05), 0.05, 80.0) }
+        return mat(v(0.86, 0.8, 0.68), 0.05, 80.0)
+    }
+    if o.motores > 0.0 && d_motores(p, o) <= d {
+        let x = (p.x + 1.0).abs() - 3.4
+        let q = if p.x + 1.0 > 0.0 { x } else { 0.0 - x }
+        if q > 0.72 { return mat(v(0.05, 0.05, 0.06), 0.08, 40.0) }
+        if q < -0.86 { return aluminio }
+        return mat(v(0.72, 0.07, 0.05), 0.07, 120.0)
+    }
+    if o.lemes > 0.0 && d_lemes(p, o) <= d {
+        let h = p.y.abs().max(p.z.abs())
+        if h > 3.3 && h < 3.62 { return mat(v(0.88, 0.84, 0.76), 0.05, 60.0) }
+        let risca = (p.x + 11.3).abs() < 0.035
+        return mat(v(0.74, 0.06, 0.04).scale(if risca { 0.35 } else { 1.0 }), 0.06, 80.0)
+    }
+    let a = arco_tg(p.y, p.z)
+    let (c, k0) = perfil(p.x)
+    if o.pano > 0.0 && d_pano(p, o, hip(p.y, p.z), a, c, k0) <= d {
+        let costura = gomo(a, GOMOS).abs() * c
+        let fx = (p.x - PRIMEIRO) / PASSO
+        let emenda = (fx - fx.round()).abs() * PASSO
+        let linha = 1.0 - 0.34 * (1.0 - suave(0.0, 0.05, costura.min(emenda)))
+        let trama = 0.96 + 0.06 * ruido(p.x * 9.0, a * 30.0)
+        let n = hip(p.y, p.z)
+        if n < c + 0.03 { return mat(v(0.5, 0.42, 0.3).scale(trama), 0.02, 10.0) }
+        if p.x < beira(p, o.prata) + 0.4 { return mat(v(0.82, 0.7, 0.5).scale(linha * trama), 0.02, 12.0) }
+        let cor = v(0.66, 0.69, 0.74)
+        let faixa = p.y > -1.55 && p.y < -1.25 || p.x > 13.4
+        if faixa { cor = v(0.74, 0.06, 0.04) }
+        let tinta: f32 = 0.0
+        // nome pintado dos dois lados
+        let u = if p.z > 0.0 { (p.x + 6.5) / 12.0 } else { (5.5 - p.x) / 12.0 }
+        let w = (1.15 - p.y) / 1.5
+        if u > 0.0 && u < 1.0 && w > 0.0 && w < 1.0 {
+            let ix = (u * 1535.0).to_u64()
+            let iy = (w * 191.0).to_u64()
+            tinta = letras[iy * 1536 + ix].to_f32() / 255.0
+            cor = mix(cor, v(0.035, 0.1, 0.27), tinta)
+        }
+        return Mat { cor: cor.scale(linha * trama), brilho: 0.3 - 0.22 * tinta, polido: 34.0, metal: if faixa { 0.1 } else { 0.42 * (1.0 - tinta) }, pele: 0.0 }
+    }
+    if o.gas > 0.0 && d_gas(p, o, a) <= d {
+        let i = ((p.x - PRIMEIRO) / PASSO).floor()
+        let par = i.rem_euclid(2.0) < 1.0
+        return Mat { cor: if par { v(0.95, 0.66, 0.24) } else { v(0.95, 0.42, 0.25) }, brilho: 0.06, polido: 50.0, metal: 0.0, pele: 0.6 }
+    }
+    aluminio
+}
+
+/// Cavaletes amarelos que seguram o zepelim no chão (coordenadas do mundo, com o eixo em y = 4.7).
+pub fn d_berco(p: math.Vec3) -> f32 {
+    let x = p.x + 1.5 - grampo(((p.x + 1.5) / 5.5).round(), -1.0, 1.0) * 5.5
+    let (r, _) = perfil(p.x - x)
+    let bloco = caixa(v(x, p.y - 1.1, p.z), v(0.22, 1.1, 2.7 - 0.25 * p.y), 0.06)
+    let vaz = hip(p.y - 4.7, p.z) - r - 0.06
+    let furo = caixa(v(x, p.y - 0.5, p.z.abs() - 1.35), v(1.0, 0.32, 0.62), 0.12)
+    bloco.max(0.0 - vaz).max(0.0 - furo)
+}
+
+test "o casco é mais largo no meio e fecha nas pontas" {
+    let (meio, _) = perfil(2.0)
+    let (nariz, _) = perfil(14.97)
+    let (cauda, _) = perfil(-14.97)
+    assert (meio - RMAX).abs() < 0.01
+    assert nariz < 0.4 && cauda < 0.1
+}

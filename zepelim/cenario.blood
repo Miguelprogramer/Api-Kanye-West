@@ -1,0 +1,213 @@
+namespace filme
+
+// O lugar: céu da manhã, serra, rio, árvores, pátio, hangar e os materiais da obra.
+
+pub const SOL: math.Vec3 = math.Vec3 { x: -0.452, y: 0.602, z: 0.658 }
+pub const COR_SOL: math.Vec3 = math.Vec3 { x: 3.3, y: 2.72, z: 2.0 }
+
+pub fn ceu(d: math.Vec3, rico: bool, hora: f32) -> math.Vec3 {
+    let y = d.y.max(0.0)
+    let s = d.dot(SOL).max(0.0)
+    let c = mix(v(0.8, 0.84, 0.86), v(0.07, 0.29, 0.74), (raiz(y) * 1.2).min(1.0))
+    let halo = s * s * s * s * s * s
+    c = c.add(v(0.42, 0.27, 0.12).scale(halo * 0.5))
+    if rico {
+        if y > 0.015 {
+            let k = 1.5 / (y + 0.09)
+            let n0 = nuvem(d.x * k + hora * 0.012, d.z * k)
+            let n = suave(0.5, 0.74, n0)
+            let sombra = suave(0.5, 0.95, n0)
+            let claro = mix(v(1.3, 1.22, 1.1), v(0.84, 0.86, 0.93), sombra * 0.7)
+            c = mix(c, claro, n * suave(0.015, 0.16, y) * 0.92)
+        }
+        c = c.add(COR_SOL.scale(suave(0.9992, 0.9998, s) * 4.0))
+        let (sa, ca) = arco_tg(d.z, d.x).sin_cos()
+        let longe = 0.04 + 0.075 * ruido(ca * 4.0 + 20.0, sa * 4.0) + 0.02 * ruido(ca * 17.0 + 40.0, sa * 17.0)
+        if d.y < longe { c = mix(v(0.42, 0.52, 0.66), v(0.74, 0.77, 0.79), suave(longe, 0.0, d.y)) }
+        let perto = 0.014 + 0.05 * ruido(ca * 7.0 + 60.0, sa * 7.0) + 0.012 * ruido(ca * 31.0 + 80.0, sa * 31.0)
+        if d.y < perto { c = mix(v(0.2, 0.36, 0.34), v(0.66, 0.72, 0.72), suave(perto * 0.85, 0.0, d.y)) }
+    }
+    c
+}
+pub fn neblina(c: math.Vec3, d: math.Vec3, t: f32) -> math.Vec3 {
+    let f = 1.0 - (0.0 - t * 0.0009).exp()
+    mix(c, v(0.66, 0.72, 0.74).add(v(0.25, 0.16, 0.06).scale(d.dot(SOL).max(0.0))), f)
+}
+
+// ---- árvores ----
+@derive(Copy)
+pub struct Arvore { pub t: f32, pub n: math.Vec3, pub tronco: bool, pub tom: f32 }
+pub const CELULA: f32 = 11.0
+
+pub fn rio(x: f32, z: f32) -> f32 { (z + 62.0 + 16.0 * (x * 0.021).sin()).abs() - 8.0 }
+
+pub fn esfera(o: math.Vec3, d: math.Vec3, c: math.Vec3, r: f32) -> f32 {
+    let oc = o.sub(c)
+    let b = oc.dot(d)
+    let q = b * b - oc.dot(oc) + r * r
+    if q <= 0.0 { return -1.0 }
+    0.0 - b - q.sqrt()
+}
+pub fn uma_arvore(o: math.Vec3, d: math.Vec3, pe: math.Vec3, tam: f32, limite: f32) -> Arvore {
+    let fim = Arvore { t: -1.0, n: math.Vec3.Y, tronco: false, tom: sorte(pe.x, pe.z) }
+    if esfera(o, d, pe.add(v(0.0, tam * 1.35, 0.0)), tam * 1.75) == -1.0 { return fim }
+    let melhor = limite
+    for i in 0..7u64 {
+        let k = i.to_f32()
+        let g = sorte(pe.x + k, pe.z) * std.f32.TAU
+        let fora = if i == 0 { 0.0 } else { tam * 0.64 }
+        let c = pe.add(v(g.cos() * fora, tam * (1.8 - 0.15 * k), g.sin() * fora))
+        let raio = tam * (0.86 - 0.045 * k)
+        let t = esfera(o, d, c, raio)
+        if t > 0.02 && t < melhor {
+            melhor = t
+            fim = Arvore { t, n: o.add(d.scale(t)).sub(c).scale(1.0 / raio), tronco: false, tom: fim.tom }
+        }
+    }
+    let ox = o.x - pe.x
+    let oz = o.z - pe.z
+    let a = (d.x * d.x + d.z * d.z).max(0.000001)
+    let b = ox * d.x + oz * d.z
+    let rt = tam * 0.13
+    let q = b * b - a * (ox * ox + oz * oz - rt * rt)
+    if q > 0.0 {
+        let t = (0.0 - b - q.sqrt()) / a
+        let y = o.y + d.y * t
+        if t > 0.02 && t < melhor && y > 0.0 && y < tam * 1.3 {
+            fim = Arvore { t, n: v((ox + d.x * t) / rt, 0.0, (oz + d.z * t) / rt), tronco: true, tom: fim.tom }
+        }
+    }
+    fim
+}
+pub fn arvores(o: math.Vec3, d: math.Vec3, limite: f32, passos: u64) -> Arvore {
+    let nada = Arvore { t: -1.0, n: math.Vec3.Y, tronco: false, tom: 0.0 }
+    let t: f32 = 0.0
+    if o.y > 8.0 {
+        if d.y >= 0.0 { return nada }
+        t = (8.0 - o.y) / d.y
+    }
+    for _ in 0..passos {
+        if t > limite { return nada }
+        if d.y > 0.0 && o.y + d.y * t > 8.0 { return nada }
+        let cx = ((o.x + d.x * t) / CELULA).floor()
+        let cz = ((o.z + d.z * t) / CELULA).floor()
+        let mx = (cx + 0.5) * CELULA
+        let mz = (cz + 0.5) * CELULA
+        let patio = mx > -74.0 && mx < 36.0 && mz > -25.0 && mz < 40.0
+        if !patio && sorte(cx, cz) > 0.3 && rio(mx, mz) > 7.0 {
+            let tam = 1.6 + sorte(cx + 9.0, cz) * 1.5
+            let pe = v(mx + (sorte(cx, cz + 5.0) - 0.5) * 4.0, 0.0, mz + (sorte(cx + 3.0, cz) - 0.5) * 4.0)
+            let a = uma_arvore(o, d, pe, tam, limite)
+            if a.t > 0.0 { return a }
+        }
+        let bx = if d.x > 0.0 { (cx + 1.0) * CELULA } else { cx * CELULA }
+        let bz = if d.z > 0.0 { (cz + 1.0) * CELULA } else { cz * CELULA }
+        let tx = if d.x.abs() > 0.00001 { (bx - o.x) / d.x } else { 1000000.0 }
+        let tz = if d.z.abs() > 0.00001 { (bz - o.z) / d.z } else { 1000000.0 }
+        t = tx.min(tz).max(t) + 0.01
+    }
+    nada
+}
+
+// ---- hangar: um arco comprido atrás da cauda ----
+pub const HANGAR_A: math.Vec3 = math.Vec3 { x: -66.0, y: 0.0, z: -14.0 }
+pub const HANGAR_B: math.Vec3 = math.Vec3 { x: -27.0, y: 13.2, z: 14.0 }
+pub fn d_hangar(p: math.Vec3) -> f32 {
+    let r = hip(p.y * 1.02, p.z * 0.96)
+    let onda = (p.x / 3.0 - (p.x / 3.0).round()).abs() * 3.0
+    let grossa = if p.x > -29.0 { 0.55 } else if onda < 0.28 { 0.42 } else { 0.25 }
+    let casca = ((r - 12.0).abs() - grossa).max((p.x + 46.5).abs() - 19.0)
+    let fundo = (r - 12.0).max((p.x + 65.0).abs() - 0.4)
+    casca.min(fundo) * 0.8
+}
+pub fn hangar_mat(p: math.Vec3) -> Mat {
+    let r = hip(p.y * 1.02, p.z * 0.96)
+    if p.x > -29.1 && r > 11.3 {
+        let a = arco_tg(p.y, p.z) * 7.0
+        return mat(if a.floor().rem_euclid(2.0) < 1.0 { v(0.78, 0.08, 0.05) } else { v(0.9, 0.86, 0.78) }, 0.05, 60.0)
+    }
+    if r > 12.0 {
+        let chapa = 0.9 + 0.1 * ruido(p.x * 2.0, arco_tg(p.y, p.z) * 14.0)
+        return mat(v(0.2, 0.42, 0.5).scale(chapa), 0.1, 40.0)
+    }
+    mat(v(0.3, 0.27, 0.24), 0.02, 10.0)
+}
+
+// ---- materiais da obra, perto do zepelim ----
+pub const TRALHA_A: math.Vec3 = math.Vec3 { x: -12.5, y: 0.0, z: 5.6 }
+pub const TRALHA_B: math.Vec3 = math.Vec3 { x: 13.5, y: 1.95, z: 9.2 }
+pub fn d_tralha(p: math.Vec3) -> Pega {
+    let r = Pega { d: 9.0, m: 0 }
+    // cilindros de hélio
+    for i in 0..5u64 {
+        let k = i.to_f32()
+        let c = v(10.0 + k * 0.62, 0.72, 7.2 + 0.35 * (k * 2.4).sin())
+        let q = p.sub(c)
+        r = mais(r, lata(q, 0.25, 0.72, 0.2), 1)
+        r = mais(r, lata(q.sub(v(0.0, 0.8, 0.0)), 0.07, 0.12, 0.02), 2)
+    }
+    // caixotes
+    r = mais(r, caixa(p.sub(v(-9.0, 0.5, 7.4)), v(0.55, 0.5, 0.5), 0.03), 3)
+    r = mais(r, caixa(gira_y(p.sub(v(-10.35, 0.42, 7.1)), 0.35), v(0.5, 0.42, 0.45), 0.03), 3)
+    r = mais(r, caixa(gira_y(p.sub(v(-9.25, 1.32, 7.35)), -0.25), v(0.38, 0.32, 0.36), 0.03), 3)
+    // rolos de tecido
+    for i in 0..3u64 {
+        let k = i.to_f32()
+        let y = if i == 2 { 0.88 } else { 0.32 }
+        let z = if i == 2 { 7.25 } else { 6.93 + k * 0.64 }
+        let q = v(p.x + 3.4, p.y - y, p.z - z)
+        let d = (hip(q.y, q.z) - 0.31).max(q.x.abs() - 1.1)
+        r = mais(r, d - 0.01, 4)
+    }
+    // latas de verniz
+    for i in 0..3u64 {
+        let k = i.to_f32()
+        r = mais(r, lata(p.sub(v(2.6 + k * 0.72, 0.3, 7.3 + 0.25 * (k * 3.0).cos())), 0.28, 0.3, 0.03), 5)
+    }
+    r
+}
+pub fn tralha_mat(p: math.Vec3, m: u32) -> Mat {
+    if m == 1 { return mat(if p.y > 1.12 { v(0.9, 0.86, 0.78) } else { v(0.03, 0.42, 0.45) }, 0.07, 120.0) }
+    if m == 2 { return Mat { cor: v(0.75, 0.55, 0.22), brilho: 0.4, polido: 80.0, metal: 0.5, pele: 0.0 } }
+    if m == 3 {
+        let ripa = (p.y * 4.2 - (p.y * 4.2).round()).abs()
+        let c = v(0.56, 0.34, 0.16).scale(0.8 + 0.35 * ruido(p.x * 3.0 + p.z * 3.0, p.y * 24.0))
+        return mat(c.scale(if ripa > 0.46 { 0.45 } else { 1.0 }), 0.03, 14.0)
+    }
+    if m == 4 {
+        if (p.x + 3.4).abs() > 1.09 {
+            let y = if p.y > 0.62 { 0.88 } else { 0.32 }
+            let z = if p.y > 0.62 { 7.25 } else if p.z < 7.25 { 6.93 } else { 7.57 }
+            let rr = hip(p.y - y, p.z - z) * 17.0
+            return mat(v(0.8, 0.68, 0.48).scale(if (rr - rr.floor()) < 0.25 { 0.6 } else { 1.0 }), 0.02, 10.0)
+        }
+        return mat(v(0.84, 0.73, 0.54), 0.02, 10.0)
+    }
+    if p.y > 0.14 && p.y < 0.44 { return mat(v(0.72, 0.08, 0.05), 0.06, 70.0) }
+    Mat { cor: v(0.66, 0.68, 0.72), brilho: 0.4, polido: 60.0, metal: 0.5, pele: 0.0 }
+}
+
+/// Cor do chão, sem luz. O segundo valor diz se é água.
+pub fn solo(p: math.Vec3, t: f32) -> (math.Vec3, bool) {
+    if rio(p.x, p.z) < 0.0 { return (v(0.03, 0.1, 0.12), true) }
+    let n = ruido(p.x * 0.9, p.z * 0.9)
+    let fino = if t < 50.0 { ruido(p.x * 9.0, p.z * 9.0) } else { 0.5 }
+    let campo = ruido(p.x * 0.035, p.z * 0.035)
+    let c = mix(v(0.09, 0.19, 0.045), v(0.22, 0.29, 0.07), campo * 0.75 + n * 0.25).scale(0.76 + fino * 0.48)
+    c = c.scale(if (p.x / 6.0).floor().rem_euclid(2.0) < 1.0 { 1.08 } else { 0.95 })
+    let areia = rio(p.x, p.z)
+    if areia < 1.6 { c = mix(v(0.52, 0.43, 0.28), c, suave(0.6, 1.6, areia + n * 0.5)) }
+    // pátio de concreto
+    let bx = (p.x + 20.0).abs() - 41.0
+    let bz = (p.z - 2.0).abs() - 9.5
+    let b = bx.max(bz)
+    if b < 0.0 {
+        let c2 = v(0.43, 0.41, 0.38).scale(0.84 + n * 0.12 + fino * 0.14)
+        let jx = (p.x / 4.0 - (p.x / 4.0).round()).abs() * 4.0
+        let jz = (p.z / 4.0 - (p.z / 4.0).round()).abs() * 4.0
+        if jx.min(jz) < 0.03 { c2 = c2.scale(0.68) }
+        if b > -0.75 && b < -0.45 { c2 = v(0.85, 0.56, 0.06).scale(0.86 + fino * 0.2) }
+        c = c2
+    }
+    (c, false)
+}

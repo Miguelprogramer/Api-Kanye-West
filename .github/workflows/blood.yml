@@ -22,14 +22,14 @@ jobs:
           mkdir -p "$HOME/blood" && tar -xzf "$arq" -C "$HOME/blood"
           echo "$HOME/blood" >> "$GITHUB_PATH"
       - name: Confere e testa
-        working-directory: helicoptero
         run: |
           blood --version
-          blood check
-          blood test
-      - name: Gera um quadro
-        working-directory: helicoptero
+          for p in helicoptero zepelim; do
+            (cd $p && blood check && blood test)
+          done
+      - name: Gera um quadro de cada vídeo
         run: |
-          blood build -o heli.bin
-          ./heli.bin 320 180 150 1 > quadro.rgb
-          test "$(stat -c %s quadro.rgb)" -eq 172800
+          (cd helicoptero && blood build -o heli.bin >&2 && ./heli.bin 320 180 150 1) > heli.rgb
+          (cd zepelim && blood build -o filme.bin >&2 && ./filme.bin 320 180 110 1) > zepelim.rgb
+          test "$(stat -c %s heli.rgb)" -eq 172800
+          test "$(stat -c %s zepelim.rgb)" -eq 172800

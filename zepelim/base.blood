@@ -1,0 +1,133 @@
+namespace filme
+
+// Contas de base: vetores curtos, curvas de movimento e formas simples.
+
+pub fn v(x: f32, y: f32, z: f32) -> math.Vec3 { math.Vec3 { x, y, z } }
+pub fn grampo(x: f32, a: f32, b: f32) -> f32 { x.max(a).min(b) }
+pub fn mistura(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+pub fn mix(a: math.Vec3, b: math.Vec3, t: f32) -> math.Vec3 { v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t) }
+pub fn suave(a: f32, b: f32, x: f32) -> f32 {
+    let t = grampo((x - a) / (b - a), 0.0, 1.0)
+    t * t * (3.0 - 2.0 * t)
+}
+/// Chega rápido e assenta com um pequeno balanço.
+pub fn assenta(x: f32) -> f32 {
+    let t = grampo(x, 0.0, 1.0)
+    let u = 1.0 - t
+    1.0 - u * u * u * (t * 7.0).cos()
+}
+/// Ângulo de (x, y), mais rápido que `atan2` e com erro menor que 0,0002.
+pub fn arco_tg(y: f32, x: f32) -> f32 {
+    let ax = x.abs()
+    let ay = y.abs()
+    let q = ax.min(ay) / ax.max(ay).max(0.0000001)
+    let s = q * q
+    let a = ((((-0.0117212 * s + 0.0526533) * s - 0.1164329) * s + 0.1935435) * s - 0.3326235) * s * q + 0.9999773 * q
+    if ay > ax { a = 1.5707963 - a }
+    if x < 0.0 { a = 3.1415927 - a }
+    if y < 0.0 { 0.0 - a } else { a }
+}
+pub fn raiz(x: f32) -> f32 { x.max(0.0).sqrt() }
+pub fn hip(a: f32, b: f32) -> f32 { (a * a + b * b).sqrt() }
+pub fn comp(a: math.Vec3) -> f32 { a.dot(a).sqrt() }
+pub fn unit(a: math.Vec3) -> math.Vec3 { a.scale(1.0 / comp(a).max(0.000001)) }
+pub fn gira_y(p: math.Vec3, a: f32) -> math.Vec3 {
+    let (s, c) = a.sin_cos()
+    v(p.x * c + p.z * s, p.y, p.z * c - p.x * s)
+}
+pub fn gira_x(p: math.Vec3, a: f32) -> math.Vec3 {
+    let (s, c) = a.sin_cos()
+    v(p.x, p.y * c - p.z * s, p.y * s + p.z * c)
+}
+
+/// União e corte suaves: fundem formas como massa de modelar.
+pub fn une(a: f32, b: f32, k: f32) -> f32 {
+    let h = (k - (a - b).abs()).max(0.0) / k
+    a.min(b) - h * h * k * 0.25
+}
+pub fn corta(a: f32, b: f32, k: f32) -> f32 { 0.0 - une(0.0 - a, b, k) }
+pub fn caixa(p: math.Vec3, m: math.Vec3, r: f32) -> f32 {
+    let qx = p.x.abs() - m.x + r
+    let qy = p.y.abs() - m.y + r
+    let qz = p.z.abs() - m.z + r
+    comp(v(qx.max(0.0), qy.max(0.0), qz.max(0.0))) + qx.max(qy).max(qz).min(0.0) - r
+}
+pub fn elipse(p: math.Vec3, r: math.Vec3) -> f32 {
+    let k0 = comp(v(p.x / r.x, p.y / r.y, p.z / r.z))
+    let k1 = comp(v(p.x / (r.x * r.x), p.y / (r.y * r.y), p.z / (r.z * r.z)))
+    k0 * (k0 - 1.0) / k1.max(0.0001)
+}
+pub fn tubo(p: math.Vec3, a: math.Vec3, b: math.Vec3, r: f32) -> f32 {
+    let pa = p.sub(a)
+    let ba = b.sub(a)
+    let h = grampo(pa.dot(ba) / ba.dot(ba).max(0.000001), 0.0, 1.0)
+    comp(pa.sub(ba.scale(h))) - r
+}
+/// Cilindro em pé, com a borda arredondada.
+pub fn lata(p: math.Vec3, r: f32, meia: f32, b: f32) -> f32 {
+    let dx = hip(p.x, p.z) - r + b
+    let dy = p.y.abs() - meia + b
+    dx.max(dy).min(0.0) + hip(dx.max(0.0), dy.max(0.0)) - b
+}
+
+/// Trecho do raio dentro de uma caixa: (entra, sai). Fora dela, sai < entra.
+pub fn trecho(o: math.Vec3, d: math.Vec3, a: math.Vec3, b: math.Vec3) -> (f32, f32) {
+    let ix = 1.0 / (if d.x.abs() < 0.000001 { 0.000001 } else { d.x })
+    let iy = 1.0 / (if d.y.abs() < 0.000001 { 0.000001 } else { d.y })
+    let iz = 1.0 / (if d.z.abs() < 0.000001 { 0.000001 } else { d.z })
+    let x1 = (a.x - o.x) * ix
+    let x2 = (b.x - o.x) * ix
+    let y1 = (a.y - o.y) * iy
+    let y2 = (b.y - o.y) * iy
+    let z1 = (a.z - o.z) * iz
+    let z2 = (b.z - o.z) * iz
+    let t1 = x1.min(x2).max(y1.min(y2)).max(z1.min(z2)).max(0.0)
+    let t2 = x1.max(x2).min(y1.max(y2)).min(z1.max(z2))
+    (t1, t2)
+}
+pub fn bola(o: math.Vec3, d: math.Vec3, c: math.Vec3, r: f32) -> (f32, f32) {
+    let oc = o.sub(c)
+    let b = oc.dot(d)
+    let q = b * b - oc.dot(oc) + r * r
+    if q <= 0.0 { return (1.0, -1.0) }
+    let s = q.sqrt()
+    ((0.0 - b - s).max(0.0), s - b)
+}
+
+pub fn sorte(x: f32, z: f32) -> f32 {
+    let a = ((x * 127.1 + z * 311.7).sin() * 43758.547).fract()
+    if a < 0.0 { a + 1.0 } else { a }
+}
+pub fn ruido(x: f32, z: f32) -> f32 {
+    let ix = x.floor()
+    let iz = z.floor()
+    let fx = x - ix
+    let fz = z - iz
+    let ux = fx * fx * (3.0 - 2.0 * fx)
+    let uz = fz * fz * (3.0 - 2.0 * fz)
+    mistura(mistura(sorte(ix, iz), sorte(ix + 1.0, iz), ux), mistura(sorte(ix, iz + 1.0), sorte(ix + 1.0, iz + 1.0), ux), uz)
+}
+pub fn nuvem(x: f32, z: f32) -> f32 {
+    ruido(x, z) * 0.5 + ruido(x * 2.1 + 7.0, z * 2.1) * 0.27 + ruido(x * 4.3, z * 4.3 + 3.0) * 0.15 + ruido(x * 8.9, z * 8.9) * 0.08
+}
+
+/// Material: cor, brilho, polimento, quanto é metal e quanto é pele.
+@derive(Copy)
+pub struct Mat { pub cor: math.Vec3, pub brilho: f32, pub polido: f32, pub metal: f32, pub pele: f32 }
+pub fn mat(cor: math.Vec3, brilho: f32, polido: f32) -> Mat { Mat { cor, brilho, polido, metal: 0.0, pele: 0.0 } }
+
+test "girar não muda o tamanho" {
+    let p = v(1.0, 2.0, 3.0)
+    assert (comp(gira_y(gira_x(p, 0.7), 1.3)) - comp(p)).abs() < 0.0001
+}
+test "o raio atravessa a caixa pelo lado certo" {
+    let (a, b) = trecho(v(-5.0, 0.0, 0.0), v(1.0, 0.0, 0.0), v(-1.0, -1.0, -1.0), v(1.0, 1.0, 1.0))
+    assert (a - 4.0).abs() < 0.001 && (b - 6.0).abs() < 0.001
+}
+test "o ângulo rápido bate com o exato" {
+    for i in 0..60u64 {
+        let a = i.to_f32() * 0.1 - 3.0
+        let (y, x) = a.sin_cos()
+        assert (arco_tg(y * 2.0, x * 2.0) - a).abs() < 0.0003
+    }
+}

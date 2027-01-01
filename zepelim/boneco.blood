@@ -1,0 +1,299 @@
+namespace filme
+
+// Os bonequinhos. Cada um tem 1,75 de altura, pés em y = 0 e olha para +Z.
+
+@derive(Copy)
+pub struct Boneco {
+    pub pos: math.Vec3
+    pub rumo: f32
+    pub dir: math.Vec3    // mão direita (lado -X)
+    pub esq: math.Vec3    // mão esquerda (lado +X)
+    pub olha_x: f32       // cabeça para os lados
+    pub olha_y: f32       // cabeça para cima e para baixo
+    pub boca: f32         // abertura
+    pub larga: f32        // largura da boca
+    pub pisca: f32
+    pub testa: f32        // sobrancelhas
+    pub passo: f32        // fase do andar; 0 = parado
+    pub tipo: u32         // cores e cabelo
+    pub martelo: bool
+    pub pulo: f32
+    // contas que valem para o quadro inteiro (ver `prepara`)
+    pub cd: math.Vec3
+    pub ce: math.Vec3
+    pub gx: (f32, f32)
+    pub gy: (f32, f32)
+    pub ps: f32
+    pub pc: f32
+}
+
+@derive(Copy)
+pub struct Pega { pub d: f32, pub m: u32 }
+pub fn mais(a: Pega, d: f32, m: u32) -> Pega { if d < a.d { Pega { d, m } } else { a } }
+
+// códigos de material
+pub const PELE: u32 = 1
+pub const CABELO: u32 = 2
+pub const CAPACETE: u32 = 3
+pub const MACACAO: u32 = 4
+pub const CAMISA: u32 = 5
+pub const BOTA: u32 = 6
+pub const OLHO: u32 = 7
+pub const BOCA: u32 = 8
+pub const LUVA: u32 = 9
+pub const MADEIRA: u32 = 10
+pub const FERRO: u32 = 11
+pub const BOTAO: u32 = 12
+
+pub fn cabeca_local(p: math.Vec3, b: Boneco) -> math.Vec3 {
+    let (sx, cx) = b.gx
+    let (sy, cy) = b.gy
+    let y = p.y - 1.14
+    let x = p.x * cx - p.z * sx
+    let z = p.z * cx + p.x * sx
+    v(x, y * cy - z * sy - 0.25, y * sy + z * cy)
+}
+pub fn rosto(h: math.Vec3, b: Boneco) -> Pega {
+    let ax = h.x.abs()
+    let s = v(ax, h.y, h.z)
+    // pele: crânio, bochechas, orelhas e nariz
+    let d = elipse(h, v(0.335, 0.34, 0.32))
+    d = une(d, elipse(h.sub(v(0.0, -0.13, 0.05)), v(0.3, 0.215, 0.27)), 0.12)
+    d = une(d, comp(s.sub(v(0.17, -0.1, 0.2))) - 0.105, 0.08)
+    d = une(d, elipse(s.sub(v(0.335, -0.01, 0.0)), v(0.055, 0.09, 0.07)), 0.04)
+    d = une(d, elipse(h.sub(v(0.0, -0.045, 0.335)), v(0.062, 0.055, 0.06)), 0.035)
+    let abre = 0.014 + 0.1 * b.boca
+    let hb = v(h.x, h.y + 0.172 - 2.5 * h.x * h.x, h.z - 0.33)
+    let vao = elipse(hb.add(v(0.0, 0.3 * abre, 0.0)), v(0.07 + 0.06 * b.larga, abre, 0.12))
+    vao = corta(vao, 0.3 * abre - hb.y, 0.02)
+    if b.boca > 0.03 { d = corta(d, vao, 0.016) }
+    let r = Pega { d, m: PELE }
+    if b.boca > 0.03 && vao < 0.011 { r = Pega { d, m: BOCA } }
+    // olhos e pálpebras
+    let oc = s.sub(v(0.122, 0.025, 0.232))
+    r = mais(r, comp(oc) - 0.102, OLHO)
+    let palpebra = comp(oc) - 0.11
+    let corte = 0.082 - 0.18 * b.pisca
+    r = mais(r, palpebra.max(corte - oc.y - oc.z * 0.12), PELE)
+    // sobrancelhas
+    let by = 0.138 + 0.028 * b.testa
+    r = mais(r, tubo(s, v(0.072, by + 0.004, 0.318), v(0.135, by + 0.02, 0.298), 0.016).min(tubo(s, v(0.135, by + 0.02, 0.298), v(0.192, by + 0.002, 0.26), 0.014)), CABELO)
+    // cabelo
+    let cab = elipse(h.sub(v(0.0, 0.01, -0.035)), v(0.362, 0.35, 0.345))
+    cab = cab.max(h.z - 0.02 - 0.5 * (h.y - 0.02).max(0.0)).max(-0.2 - h.y)
+    cab = une(cab, elipse(s.sub(v(0.325, 0.05, 0.085)), v(0.03, 0.11, 0.05)), 0.03)
+    if b.tipo == 2 || b.tipo == 4 {
+        cab = une(cab, elipse(h.sub(v(0.0, -0.2, -0.27)), v(0.17, 0.3, 0.13)), 0.1)
+    }
+    r = mais(r, cab, CABELO)
+    // capacete
+    let casca = elipse(h.sub(v(0.0, 0.178, -0.02)), v(0.395, 0.315, 0.405))
+    casca = une(casca, elipse(h.sub(v(0.0, 0.178, -0.02)), v(0.075, 0.345, 0.43)), 0.04)
+    casca = corta(casca, h.y - 0.214, 0.02)
+    let aba = elipse(h.sub(v(0.0, 0.226 + 0.12 * (h.z - 0.2).max(0.0), 0.07)), v(0.425, 0.032, 0.455))
+    mais(r, une(casca, aba, 0.03), CAPACETE)
+}
+
+/// Braço com cotovelo: acha onde dobrar para a mão chegar ao alvo.
+pub fn cotovelo(a: math.Vec3, b: math.Vec3, lado: f32) -> math.Vec3 {
+    let m = a.add(b).scale(0.5)
+    let c = comp(b.sub(a))
+    let k = raiz(0.27 * 0.27 - c * c * 0.25)
+    m.add(unit(v(lado * 0.75, -0.5, -0.45)).scale(k))
+}
+pub fn limita(a: math.Vec3, b: math.Vec3) -> math.Vec3 {
+    let d = b.sub(a)
+    let c = comp(d)
+    if c > 0.535 { a.add(d.scale(0.535 / c)) } else { b }
+}
+
+/// Resolve de uma vez braços, cabeça e passo.
+pub fn prepara(b0: Boneco) -> Boneco {
+    let b = b0
+    let od = v(-0.235, 0.97, 0.0)
+    let oe = v(0.235, 0.97, 0.0)
+    b.dir = limita(od, b.dir)
+    b.esq = limita(oe, b.esq)
+    b.cd = cotovelo(od, b.dir, -1.0)
+    b.ce = cotovelo(oe, b.esq, 1.0)
+    b.gx = b.olha_x.sin_cos()
+    b.gy = b.olha_y.sin_cos()
+    b.ps = b.passo.sin()
+    b.pc = if b.passo == 0.0 { 0.0 } else { b.passo.cos() }
+    b
+}
+pub fn cabe_boneco(o: math.Vec3, d: math.Vec3) -> (f32, f32) { trecho(o, d, v(-0.9, -0.02, -0.62), v(0.9, 1.97, 0.95)) }
+
+/// Versão sem detalhes, só para a sombra.
+pub fn d_vulto(p: math.Vec3, b: Boneco) -> f32 {
+    let d: f32 = 9.0
+    if p.y < 1.35 {
+        let lado: f32 = if p.x > 0.0 { 1.0 } else { -1.0 }
+        let s = v(p.x.abs(), p.y, p.z)
+        let pe = v(0.155, 0.1 + (lado * b.pc).max(0.0) * 0.08, lado * b.ps * 0.2)
+        d = tubo(s, pe.add(v(0.0, 0.1, 0.0)), v(0.13, 0.52, 0.0), 0.11)
+        d = d.min(elipse(s.sub(pe.add(v(0.005, -0.01, 0.06))), v(0.125, 0.1, 0.205)))
+        d = d.min(une(elipse(p.sub(v(0.0, 0.66, 0.0)), v(0.3, 0.28, 0.255)), elipse(p.sub(v(0.0, 0.88, -0.005)), v(0.262, 0.222, 0.207)), 0.1))
+    }
+    let (om, co, mao) = if p.x < 0.0 { (v(-0.235, 0.97, 0.0), b.cd, b.dir) } else { (v(0.235, 0.97, 0.0), b.ce, b.esq) }
+    d = d.min(tubo(p, om, co, 0.084)).min(tubo(p, co, mao, 0.078))
+    if b.martelo && p.x < 0.1 {
+        let topo = b.dir.add(v(0.0, 0.27, 0.238))
+        d = d.min(tubo(p, b.dir, topo, 0.022)).min(comp(p.sub(topo)) - 0.07)
+    }
+    if p.y > 0.7 {
+        let h = cabeca_local(p, b)
+        d = d.min(elipse(h.sub(v(0.0, -0.03, 0.01)), v(0.35, 0.34, 0.33)))
+        d = d.min(corta(elipse(h.sub(v(0.0, 0.178, -0.02)), v(0.395, 0.315, 0.405)), h.y - 0.214, 0.02))
+        d = d.min(elipse(h.sub(v(0.0, 0.235, 0.07)), v(0.425, 0.032, 0.455)))
+    }
+    d
+}
+
+pub fn d_boneco(p: math.Vec3, b: Boneco) -> Pega {
+    let r = Pega { d: 9.0, m: 0 }
+    if p.y > 1.42 && p.x.abs() < 0.44 {
+        // na altura do rosto, o que está abaixo do pescoço não chega mais perto que isto
+        let c = rosto(cabeca_local(p, b), b)
+        let corpo = p.y - 1.15
+        if c.d < corpo && !b.martelo && b.dir.y < 1.15 && b.esq.y < 1.15 { return c }
+    }
+    let balanco = b.ps
+    let s = v(p.x.abs(), p.y, p.z)
+    let lado: f32 = if p.x > 0.0 { 1.0 } else { -1.0 }
+    // pernas e botas
+    let pz = lado * balanco * 0.2
+    let py = (lado * b.pc).max(0.0) * 0.08
+    let pe = v(0.155, 0.1 + py, pz)
+    let perna = tubo(s, pe.add(v(0.0, 0.1, 0.0)), v(0.13, 0.52, 0.0), 0.105)
+    let bota = elipse(s.sub(pe.add(v(0.005, 0.0, 0.06))), v(0.125, 0.115, 0.205))
+    bota = corta(bota, pe.y - 0.085 - p.y, 0.02)
+    bota = une(bota, tubo(s, pe.add(v(0.0, 0.03, -0.01)), pe.add(v(0.0, 0.12, -0.01)), 0.112), 0.04)
+    r = mais(r, bota, BOTA)
+    // tronco
+    let tronco = elipse(p.sub(v(0.0, 0.66, 0.0)), v(0.29, 0.27, 0.245))
+    tronco = une(tronco, elipse(p.sub(v(0.0, 0.88, -0.005)), v(0.255, 0.215, 0.2)), 0.1)
+    let baixo = une(tronco, perna, 0.06)
+    // macacão: cobre até o peito, com alças
+    let peito = p.z > 0.0 && p.x.abs() < 0.17 && p.y < 0.93
+    let alca = (p.x.abs() - 0.14).abs() < 0.035 && p.y >= 0.7
+    r = mais(r, baixo - (if p.y < 0.74 || peito || alca { 0.014 } else { 0.0 }), if p.y < 0.74 || peito || alca { MACACAO } else { CAMISA })
+    if p.z > 0.0 {
+        r = mais(r, comp(s.sub(v(0.14, 0.9, 0.2))) - 0.026, BOTAO)
+        r = mais(r, caixa(p.sub(v(0.0, 0.74, 0.247)), v(0.085, 0.07, 0.016), 0.014), MACACAO)
+    }
+    if p.y > 0.8 { r = mais(r, tubo(p, v(0.0, 1.0, 0.0), v(0.0, 1.15, 0.0), 0.095), PELE) }
+    if b.tipo == 0 && p.y > 0.8 {
+        // lenço vermelho
+        r = mais(r, elipse(p.sub(v(0.0, 1.065, 0.01)), v(0.175, 0.055, 0.165)), BOTAO + 1)
+        r = mais(r, tubo(p, v(0.0, 1.05, 0.165), v(0.05, 0.94, 0.215), 0.03).min(tubo(p, v(0.0, 1.05, 0.165), v(-0.055, 0.955, 0.215), 0.03)), BOTAO + 1)
+    }
+    // gola
+    r = mais(r, elipse(p.sub(v(0.0, 1.06, 0.0)), v(0.145, 0.045, 0.135)), CAMISA)
+    // braços
+    for k in 0..2u64 {
+        let l: f32 = if k == 0 { -1.0 } else { 1.0 }
+        let om = v(0.235 * l, 0.97, 0.0)
+        let (mao, co) = if k == 0 { (b.dir, b.cd) } else { (b.esq, b.ce) }
+        // do outro lado do corpo este braço está sempre mais longe
+        if p.x * l < -0.3 { continue }
+        let braco = une(tubo(p, om, co, 0.084), tubo(p, co, mix(co, mao, 0.72), 0.072), 0.03)
+        let junto = une(braco, tronco, 0.05)
+        if junto < r.d - 0.0005 && p.y > 0.76 && braco < tronco + 0.03 { r = Pega { d: junto, m: CAMISA } }
+        r = mais(r, braco, CAMISA)
+        // mão com luva: palma, polegar e punho
+        let dedo = unit(mao.sub(co))
+        let palma = tubo(p, mao, mao.add(dedo.scale(0.055)), 0.076)
+        let pol = mao.add(v(0.0 - l * 0.055, 0.05, 0.03))
+        palma = une(palma, tubo(p, mao, pol, 0.034), 0.03)
+        r = mais(r, palma, LUVA)
+        r = mais(r, tubo(p, mix(co, mao, 0.66), mix(co, mao, 0.8), 0.083), LUVA)
+        if k == 0 && b.martelo {
+            let cabo = unit(v(0.0, 0.75, 0.66))
+            let topo = mao.add(cabo.scale(0.36))
+            r = mais(r, tubo(p, mao.sub(cabo.scale(0.08)), topo, 0.022), MADEIRA)
+            r = mais(r, caixa(gira_x(p.sub(topo), 0.72), v(0.05, 0.05, 0.12), 0.015), FERRO)
+        }
+    }
+    let h = cabeca_local(p, b)
+    let longe = comp(h.sub(v(0.0, 0.05, 0.0))) - 0.62
+    if longe > r.d { return r }
+    if longe > 0.12 { return mais(r, longe, PELE) }
+    let c = rosto(h, b)
+    mais(r, c.d, c.m)
+}
+
+pub fn no_boneco(b: Boneco, p: math.Vec3) -> math.Vec3 { gira_y(p.sub(b.pos).sub(v(0.0, b.pulo, 0.0)), 0.0 - b.rumo) }
+
+pub fn cor_pele(t: u32) -> math.Vec3 {
+    match t { 0 => v(0.83, 0.5, 0.33), 1 => v(0.36, 0.185, 0.11), 2 => v(0.9, 0.6, 0.45), 3 => v(0.6, 0.34, 0.2), 4 => v(0.26, 0.13, 0.08), _ => v(0.86, 0.55, 0.38) }
+}
+pub fn boneco_mat(p: math.Vec3, b: Boneco, m: u32) -> Mat {
+    let t = b.tipo
+    let h = cabeca_local(p, b)
+    if m == PELE {
+        let c = cor_pele(t)
+        // bochechas coradas e linha do sorriso
+        let bx = h.x.abs() - 0.19
+        let by = h.y + 0.085
+        let cora = (1.0 - suave(0.02, 0.1, hip(bx, by))) * (if h.z > 0.0 { 1.0 } else { 0.0 })
+        c = mix(c, v(c.x * 1.05, c.y * 0.55, c.z * 0.5), cora * 0.55)
+        if b.boca <= 0.03 && h.z > 0.15 && h.x.abs() < 0.115 {
+            let risca = (h.y + 0.19 - 2.6 * h.x * h.x).abs()
+            c = c.scale(1.0 - 0.72 * (1.0 - suave(0.004, 0.012, risca)))
+        }
+        return Mat { cor: c, brilho: 0.035, polido: 22.0, metal: 0.0, pele: 1.0 }
+    }
+    if m == OLHO {
+        let lado: f32 = if h.x > 0.0 { 1.0 } else { -1.0 }
+        let q = unit(h.sub(v(0.122 * lado, 0.025, 0.232)))
+        let mira = unit(v(0.0 - lado * 0.06, 0.02, 1.0))
+        let a = hip(q.x - mira.x, q.y - mira.y)
+        let gl = hip(q.x - mira.x + 0.2, q.y - mira.y - 0.24)
+        let c = v(0.92, 0.92, 0.9)
+        if q.z > 0.0 {
+            c = mix(v(0.16, 0.075, 0.03).scale(0.7 + 1.4 * suave(0.2, 0.46, a)), c, suave(0.49, 0.53, a))
+            c = mix(v(0.008, 0.008, 0.01), c, suave(0.27, 0.31, a))
+            c = mix(v(2.2, 2.2, 2.2), c, suave(0.09, 0.13, gl))
+        }
+        return mat(c, 0.06, 500.0)
+    }
+    if m == BOCA {
+        let abre = 0.014 + 0.1 * b.boca
+        let y = h.y + 0.172 - 2.5 * h.x * h.x
+        if h.z > 0.305 - 0.5 * h.x * h.x { return Mat { cor: cor_pele(t).mul(v(0.82, 0.5, 0.48)), brilho: 0.05, polido: 30.0, metal: 0.0, pele: 1.0 } }
+        if y > -0.16 * abre - 0.004 { return mat(v(0.95, 0.93, 0.88), 0.08, 120.0) }
+        if y < -0.62 * abre { return mat(v(0.75, 0.17, 0.16), 0.08, 40.0) }
+        return mat(v(0.13, 0.02, 0.02), 0.02, 10.0)
+    }
+    if m == CABELO {
+        let c = match t { 0 => v(0.085, 0.04, 0.02), 1 => v(0.015, 0.012, 0.012), 2 => v(0.55, 0.2, 0.05), 3 => v(0.05, 0.03, 0.02), 4 => v(0.012, 0.01, 0.012), _ => v(0.5, 0.33, 0.12) }
+        let fio = 0.8 + 0.4 * ruido(h.x * 60.0, h.y * 6.0 + h.z * 9.0)
+        return mat(c.scale(fio), 0.05, 26.0)
+    }
+    if m == CAPACETE {
+        let c = match t { 0 => v(0.96, 0.6, 0.03), 1 => v(0.9, 0.88, 0.82), 2 => v(0.05, 0.3, 0.62), 3 => v(0.86, 0.12, 0.05), 4 => v(0.9, 0.88, 0.82), _ => v(0.1, 0.5, 0.3) }
+        return mat(c, 0.06, 140.0)
+    }
+    if m == MACACAO {
+        let c = match t { 0 => v(0.88, 0.2, 0.02), 1 => v(0.1, 0.3, 0.36), 2 => v(0.14, 0.2, 0.28), 3 => v(0.07, 0.24, 0.23), 4 => v(0.2, 0.14, 0.36), _ => v(0.08, 0.13, 0.3) }
+        let bolso = p.z > 0.2 && (p.x.abs() - 0.085).abs().min((p.y - 0.8).abs()) < 0.006 && p.x.abs() < 0.09 && p.y > 0.67 && p.y < 0.81
+        return mat(c.scale(if bolso { 1.9 } else { 0.92 + 0.14 * ruido(p.x * 70.0, p.y * 70.0) }), 0.025, 10.0)
+    }
+    if m == CAMISA {
+        if t == 0 {
+            // listras acompanham a distância ao centro do corpo
+            let k = (if p.x.abs() > 0.27 { p.x.abs() } else { p.y }) * 11.0
+            let f = k - k.floor()
+            return mat(mix(v(0.9, 0.88, 0.82), v(0.03, 0.09, 0.24), suave(0.46, 0.54, f) * (1.0 - suave(0.94, 1.0, f)) + 1.0 - suave(0.0, 0.05, f)), 0.025, 10.0)
+        }
+        let c = match t { 0 => v(0.8, 0.1, 0.06), 1 => v(0.85, 0.8, 0.7), 2 => v(0.88, 0.62, 0.15), 3 => v(0.85, 0.8, 0.7), 4 => v(0.2, 0.5, 0.62), _ => v(0.8, 0.42, 0.3) }
+        return mat(c, 0.025, 10.0)
+    }
+    if m == BOTA { return mat(if p.y - b.passo * 0.0 < 0.045 { v(0.03, 0.025, 0.02) } else { v(0.2, 0.095, 0.04) }, 0.06, 40.0) }
+    if m == LUVA { return mat(v(0.88, 0.72, 0.42), 0.03, 14.0) }
+    if m == BOTAO + 1 { return mat(v(0.82, 0.05, 0.04), 0.04, 20.0) }
+    if m == MADEIRA { return mat(v(0.5, 0.28, 0.12), 0.04, 20.0) }
+    if m == BOTAO { return Mat { cor: v(0.85, 0.6, 0.2), brilho: 0.4, polido: 90.0, metal: 0.5, pele: 0.0 } }
+    Mat { cor: v(0.3, 0.32, 0.36), brilho: 0.4, polido: 70.0, metal: 0.4, pele: 0.0 }
+}

@@ -1,0 +1,7 @@
+.blood/
+*.bin
+*.mp4
+som/venv/
+som/voz/
+som/*.wav
+som/__pycache__/

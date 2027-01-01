@@ -1,0 +1,6 @@
+Package {
+    name: "filme"
+    version: "0.1.0"
+    entry: "filme.main"
+    deps: [Dep { name: "math", source: .Blood }]
+}

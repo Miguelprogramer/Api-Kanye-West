@@ -1,0 +1,366 @@
+namespace filme
+
+// O roteiro: em cada instante, como está a obra, onde está cada um e de onde a câmera olha.
+
+pub struct Trilha { pub ini: Vec<f32>, pub boca: Vec<f32>, pub larga: Vec<f32> }
+pub const QUADROS: f32 = 24.0
+pub const ALTURA: f32 = 4.7
+pub const PI: f32 = 3.1415927
+
+pub fn le_trilha(texto: str) -> Trilha fails { std.Malformed, std.Overflow } {
+    let linhas: Vec<Vec<f32>> = Vec.with_capacity(3)
+    for l in texto.split("\n") {
+        let v: Vec<f32> = Vec.with_capacity(2048)
+        for w in l.split(" ") { if w.len() > 0 { v.push(std.num.parse_u64(w)?.to_f32()) } }
+        if v.len() > 0 { linhas.push(v) }
+    }
+    let ini: Vec<f32> = Vec.with_capacity(16)
+    let i: u64 = 0
+    while i < linhas[0].len() { ini.push(linhas[0][i] * 0.001); i += 1 }
+    let boca: Vec<f32> = Vec.with_capacity(2048)
+    let larga: Vec<f32> = Vec.with_capacity(2048)
+    i = 0
+    while i < linhas[1].len() { boca.push(linhas[1][i] * 0.01); larga.push(linhas[2][i] * 0.01); i += 1 }
+    Trilha { ini, boca, larga }
+}
+
+/// Mãos: parado, acenando, explicando, mostrando, braços abertos.
+pub fn maos(jeito: u32, t: f32) -> (math.Vec3, math.Vec3) {
+    let a = (t * 2.3).sin()
+    let b = (t * 1.7 + 1.0).sin()
+    match jeito {
+        1 => (v(-0.6 + 0.1 * (t * 9.0).sin(), 1.36, 0.14), v(0.36, 0.62, 0.2)),
+        2 => (v(-0.36 - 0.07 * a, 0.86 + 0.09 * b, 0.36), v(0.36 + 0.07 * b, 0.84 + 0.1 * a, 0.36)),
+        3 => (v(-0.34, 0.74 + 0.06 * a, 0.33), v(0.7, 1.2 + 0.03 * b, 0.02)),
+        4 => (v(-0.7, 1.16 + 0.05 * a, 0.14), v(0.7, 1.16 + 0.05 * a, 0.14)),
+        5 => (v(-0.25, 1.06, 0.47), v(0.38, 0.62, 0.16)),
+        6 => (v(-0.6, 1.38 + 0.05 * (t * 9.0).sin(), 0.14), v(0.6, 1.38 + 0.05 * (t * 9.0 + 0.6).sin(), 0.14)),
+        7 => (v(-0.7, 1.2 + 0.03 * b, 0.02), v(0.34, 0.74 + 0.06 * a, 0.33)),
+        _ => (v(-0.4, 0.56, 0.06), v(0.4, 0.56, 0.06)),
+    }
+}
+pub fn pessoa(tipo: u32, x: f32, z: f32, rumo: f32, jeito: u32, t: f32) -> Boneco {
+    let (dir, esq) = maos(jeito, t)
+    let k = tipo.to_f32()
+    let ciclo = (t + k * 1.37) / (2.6 + 0.37 * k)
+    let f = (ciclo - ciclo.floor()) * (2.6 + 0.37 * k)
+    let pisca = suave(0.0, 0.06, f) * (1.0 - suave(0.09, 0.17, f))
+    Boneco {
+        pos: v(x, 0.0, z), rumo, dir, esq,
+        olha_x: 0.12 * (t * 0.9 + k * 2.0).sin(), olha_y: 0.04 * (t * 1.3 + k).sin(),
+        boca: 0.0, larga: 0.6, pisca, testa: 0.3 + 0.3 * (t * 0.7 + k).sin(), passo: 0.0, tipo, martelo: false, pulo: 0.0,
+        cd: dir, ce: esq, gx: (0.0, 1.0), gy: (0.0, 1.0), ps: 0.0, pc: 0.0,
+    }
+}
+pub fn martela(tipo: u32, x: f32, z: f32, rumo: f32, t: f32) -> Boneco {
+    let b = pessoa(tipo, x, z, rumo, 0, t)
+    let f = t * 1.0 + tipo.to_f32() * 0.5
+    let g = f - f.floor()
+    let sobe = suave(0.0, 0.62, g) * (1.0 - suave(0.72, 0.84, g))
+    b.dir = v(-0.27, 0.86 + 0.44 * sobe, 0.42 - 0.12 * sobe)
+    b.esq = v(0.26, 0.86, 0.42)
+    b.martelo = true
+    b
+}
+pub fn anda(tipo: u32, x: f32, z: f32, rumo: f32, t: f32) -> Boneco {
+    let b = pessoa(tipo, x, z, rumo, 0, t)
+    let f = t * 7.0 + 0.3
+    b.passo = f
+    b.dir = v(-0.38, 0.6, 0.26 * f.sin())
+    b.esq = v(0.38, 0.6, -0.26 * f.sin())
+    b.pulo = 0.03 * f.cos().abs()
+    b
+}
+
+pub struct Camera { pub olho: math.Vec3, pub alvo: math.Vec3, pub zoom: f32, pub foco: f32, pub borra: f32 }
+
+/// Ponto no casco (coordenadas do zepelim) onde a corda prende.
+pub fn amarra(x: f32, lado: f32) -> math.Vec3 { v(x, -1.6, lado * 2.35) }
+
+pub fn cena(n: u64, tr: Trilha, letras: Vec<u8>) -> Cena {
+    let t = n.to_f32() / QUADROS
+    let s: u64 = 0
+    while s < 8 && t >= tr.ini[s + 1] { s += 1 }
+    let l = t - tr.ini[s]
+    let dur = tr.ini[s + 1] - tr.ini[s]
+    let u = l / dur
+    let ob = Obra { aneis: 13.0, vigas: 1.0, gas: 12.0, cheio: 0.0, pano: 1.0, prata: 1.0, lemes: 1.0, cabine: 1.0, motores: 1.0, corte: 0.0, giro: 0.0, pos: v(0.0, ALTURA, 0.0), arfa: 0.0, rumo: 0.0, berco: 1.0 }
+    let arco: f32 = 0.0
+    let gente: Vec<Boneco> = Vec.with_capacity(8)
+    let fios: Vec<Fio> = Vec.with_capacity(16)
+    let corda = v(0.62, 0.48, 0.3)
+    let c = Camera { olho: v(0.0, 2.0, 20.0), alvo: v(0.0, 2.0, 0.0), zoom: 0.8, foco: 10.0, borra: 0.0 }
+    let suaviza = suave(0.0, 1.0, u)
+    // o apresentador: aparece em quase toda cena
+    let mg = pessoa(0, 0.0, 11.0, 0.0, 2, t)
+    let ve = true
+    // a turma trabalhando ao fundo
+    let turma = true
+    match s {
+        0 => {
+            ob.aneis = 0.0; ob.vigas = 0.0; ob.gas = 0.0; ob.pano = 0.0; ob.lemes = 0.0; ob.cabine = 0.0; ob.motores = 0.0
+            let k = suave(0.0, 2.6, l)
+            mg = pessoa(0, 1.5, 11.0, 0.62, if l < 2.6 { 1 } else if l < 4.1 { 2 } else { 4 }, t)
+            let (d1, e1) = maos(2, t)
+            let (d0, e0) = maos(1, t)
+            let (d2, e2) = maos(4, t)
+            let m1 = suave(2.1, 2.7, l)
+            let m2 = suave(3.9, 4.4, l)
+            mg.dir = mix(mix(d0, d1, m1), d2, m2)
+            mg.esq = mix(mix(e0, e1, m1), e2, m2)
+            c.olho = mix(v(10.0, 4.6, 24.0), v(4.15, 1.62, 14.5), k).add(v(0.0 - 0.06 * l, 0.0, 0.0))
+            c.alvo = mix(v(-3.0, 2.4, 8.0), v(1.0, 1.24, 11.0), k)
+            c.zoom = mistura(0.85, 0.66, k)
+            c.foco = comp(c.olho.sub(v(1.5, 1.3, 11.2)))
+            c.borra = 0.0075 * k
+        },
+        1 => {
+            ob.aneis = 13.6 * u / 0.84; ob.vigas = 0.0; ob.gas = 0.0; ob.pano = 0.0; ob.lemes = 0.0; ob.cabine = 0.0; ob.motores = 0.0
+            if ob.aneis > 13.0 { ob.aneis = 13.0 }
+            if l < 3.3 || l > 6.0 {
+                let k = l / dur
+                c.olho = v(17.6 - 1.2 * k, 2.1 + 0.2 * k, 25.0 - 1.0 * k)
+                c.alvo = v(-0.5, 4.3, 0.0)
+                c.zoom = 0.95
+                mg = pessoa(0, 16.1 - 0.3 * k, 20.0, 0.2, 7, t)
+                mg.olha_x = -0.25 * (1.0 - suave(0.4, 0.9, l)) + 0.06 * (t * 1.1).sin()
+                c.foco = 7.0
+                c.borra = 0.0022
+            } else {
+                let k = (l - 3.3) / 2.7
+                c.olho = v(9.2 - 0.7 * k, 3.1 + 0.3 * k, 10.4)
+                c.alvo = v(5.2, 3.85, 0.6)
+                c.zoom = 0.72
+                c.foco = 8.0
+                c.borra = 0.004
+                ve = false
+            }
+        },
+        2 => {
+            ob.vigas = suave(0.02, 0.72, u); ob.gas = 0.0; ob.pano = 0.0; ob.lemes = 0.0; ob.cabine = 0.0; ob.motores = 0.0
+            let k = suave(0.0, 0.86, u)
+            c.olho = mix(v(20.5, 6.4, 10.5), v(1.0, 2.3, 22.5), k).add(v(3.5 * (k * PI).sin(), 1.3 * (k * PI).sin(), 4.0 * (k * PI).sin()))
+            c.alvo = mix(v(8.0, 4.6, 0.0), v(-1.2, 4.4, 0.0), k)
+            c.zoom = 0.95
+            mg = pessoa(0, -2.25, 17.1, 0.5, 4, t)
+            mg.olha_y = 0.08
+            c.foco = mistura(14.0, 7.0, k)
+            c.borra = 0.002
+        },
+        3 => {
+            ob.gas = 12.4 * suave(0.02, 0.62, u); ob.pano = 0.0; ob.lemes = 0.0; ob.cabine = 0.0; ob.motores = 0.0
+            if ob.gas > 12.0 { ob.gas = 12.0 }
+            ob.cheio = 0.45
+            if l < 3.4 {
+                let k = suave(0.0, 1.0, l / 3.4)
+                c.olho = mix(v(20.0, 5.4, 11.0), v(14.5, 6.4, 15.0), k)
+                c.alvo = mix(v(7.0, 4.6, 0.0), v(2.0, 4.6, 0.0), k)
+                c.zoom = 0.85
+                ve = false
+            } else {
+                let k = (l - 3.4) / (dur - 3.4)
+                mg = pessoa(0, 1.2, 12.0, -0.12, 3, t)
+                mg.olha_x = 0.34 * (1.0 - suave(0.5, 1.1, l - 3.4)) + 0.06 * (t * 1.1).sin()
+                mg.olha_y = 0.16 * (1.0 - suave(0.5, 1.1, l - 3.4))
+                c.olho = v(0.2 + 0.3 * k, 1.45, 17.0 - 0.5 * k)
+                c.alvo = v(2.25, 2.05, 12.0)
+                c.zoom = 0.72
+                c.foco = 4.9
+                c.borra = 0.0045
+            }
+        },
+        4 => {
+            ob.cheio = 0.45; ob.lemes = 0.0; ob.cabine = 0.0; ob.motores = 0.0
+            ob.pano = suave(0.0, 1.0, (l - 0.2) / 2.9)
+            ob.prata = suave(0.0, 1.0, (l - 3.4) / 3.4)
+            if l < 3.3 {
+                let k = suave(0.0, 1.0, l / 3.3)
+                c.olho = mix(v(17.0, 7.5, 20.0), v(8.0, 6.2, 24.5), k)
+                c.alvo = v(1.0 - 1.6 * k, 4.4, 0.0)
+                c.zoom = 0.92
+                ve = false
+            } else {
+                let k = suave(0.0, 1.0, (l - 3.3) / (dur - 3.3))
+                mg = pessoa(0, -7.1, 15.4, 0.42, 3, t)
+                mg.olha_x = 0.1 * (t * 1.2).sin()
+                c.olho = mix(v(-3.6, 1.9, 21.6), v(-3.0, 2.2, 22.6), k)
+                c.alvo = v(-3.0, 3.5, 6.0)
+                c.zoom = 0.86
+                c.foco = 7.2
+                c.borra = 0.002
+            }
+        },
+        5 => {
+            ob.cheio = 0.45
+            ob.lemes = grampo((l - 0.5) / 1.1, 0.0, 1.0)
+            ob.cabine = grampo((l - 3.5) / 1.0, 0.0, 1.0)
+            ob.motores = grampo((l - 5.15) / 1.0, 0.0, 1.0)
+            ve = false
+            if l < 3.35 {
+                let k = suave(0.0, 1.0, l / 3.35)
+                c.olho = mix(v(-22.5, 7.6, 15.6), v(-20.0, 6.4, 17.5), k)
+                c.alvo = v(-8.0, 5.0, 0.0)
+                c.zoom = 0.86
+            } else if l < 4.95 {
+                let k = (l - 3.35) / 1.6
+                c.olho = v(5.6 + 0.3 * k, 1.75, 13.6)
+                c.alvo = v(7.5, 1.95, 0.5)
+                c.zoom = 0.66
+                ve = true
+                mg = pessoa(0, 4.75, 8.9, 0.15, 3, t)
+                mg.olha_x = 0.12
+                c.foco = 6.5
+                c.borra = 0.0025
+            } else {
+                let k = suave(0.0, 1.0, (l - 4.95) / (dur - 4.95))
+                c.olho = mix(v(9.4, 2.9, 14.5), v(12.5, 3.3, 19.0), k)
+                c.alvo = mix(v(0.0, 3.0, 2.0), v(0.5, 4.0, 1.0), k)
+                c.zoom = 0.82
+            }
+        },
+        6 => {
+            if l < 2.05 {
+                mg = pessoa(0, 8.1, 9.5, 0.3, 5, t)
+                mg.testa = 1.3
+                mg.olha_x = 0.05
+                c.olho = v(9.5 - 0.12 * l, 1.5, 12.9 - 0.16 * l)
+                c.alvo = v(8.35, 1.28, 9.5)
+                c.zoom = 0.62
+                c.foco = 3.35
+                c.borra = 0.0085
+            } else {
+                let k = suave(0.0, 1.0, (l - 2.05) / (dur - 2.05))
+                ob.corte = suave(0.0, 1.0, (l - 2.05) / 0.7)
+                ob.cheio = 0.9 * suave(0.0, 1.0, (l - 2.6) / (dur - 3.0))
+                c.olho = mix(v(10.0, 4.6, 18.5), v(4.0, 5.0, 19.0), k)
+                c.alvo = mix(v(2.5, 3.5, 0.0), v(1.3, 3.5, 0.0), k)
+                c.zoom = 0.8
+                mg = pessoa(0, 8.3, 9.2, 0.0 - 0.1, 7, t)
+            }
+            for i in 0..5u64 {
+                let k = i.to_f32()
+                let a = v(10.0 + k * 0.62, 1.68, 7.2 + 0.35 * (k * 2.4).sin())
+                let b = v(8.0 - k * 3.6, 2.6, 2.9)
+                let m = mix(a, b, 0.5).sub(v(0.0, 0.75, 0.0))
+                let w = a
+                for j in 1..9u64 {
+                    let q = j.to_f32() / 8.0
+                    let z = mix(mix(a, m, q), mix(m, b, q), q)
+                    fios.push(Fio { a: w, b: z, r: 0.045, cor: v(0.06, 0.3, 0.32) })
+                    w = z
+                }
+            }
+        },
+        7 => {
+            ob.cheio = 0.9
+            let liga = suave(0.6, 2.2, l)
+            ob.giro = 0.01 + 26.0 * (l - 0.6).max(0.0) * liga
+            arco = 0.05 + 0.36 * 26.0 / QUADROS * liga
+            if l < 4.1 {
+                let h = (l - 1.15).max(0.0)
+                ob.pos = v(0.25 * h * h * 0.3, ALTURA + 0.62 * h * h, 0.0)
+                ob.arfa = 0.05 * suave(1.3, 3.5, l) + 0.008 * (l * 2.0).sin()
+                let k = suave(0.0, 1.0, l / 4.1)
+                c.olho = mix(v(17.5, 1.7, 17.0), v(18.5, 1.5, 19.5), k)
+                c.alvo = mix(v(3.5, 3.4, 1.0), v(3.5, 7.6, 1.0), suave(1.2, 4.1, l))
+                c.zoom = 0.9
+                mg = pessoa(0, 13.9, 11.4, 0.6, 6, t)
+                mg.olha_y = 0.25
+                turma = false
+                let solta = suave(1.1, 1.9, l)
+                let j: u32 = 1
+                for x in [6.8f32, 2.0, -3.5, -9.5] {
+                    for lado in [1.0f32, -1.0] {
+                        let a = ob.pos.add(zep_mundo(ob, amarra(x, lado)))
+                        let chao = v(x + 1.0, 0.95, lado * 7.6)
+                        fios.push(Fio { a, b: mix(chao, a.sub(v(0.0, 3.4, 0.0)), solta), r: 0.035, cor: corda })
+                        if lado > 0.0 && j < 6 {
+                            let b = pessoa(j, x + 1.0, 8.1, PI + 0.1, if l < 1.15 { 5 } else { 6 }, t)
+                            if l >= 1.15 { b.olha_y = 0.45; b.pulo = 0.22 * (l * 6.0 + j.to_f32()).sin().abs(); b.rumo = mistura(PI, 1.0, suave(1.2, 1.8, l)) }
+                            if l < 1.15 { b.esq = v(0.05, 1.0, 0.48); b.dir = v(-0.05, 0.9, 0.5) }
+                            gente.push(b)
+                            j += 1
+                        }
+                    }
+                }
+            } else {
+                let h = l - 4.1
+                ob.pos = v(-20.0 + 5.2 * h, 34.0 + 0.5 * h, -42.0 - 0.6 * h)
+                ob.rumo = 0.16 - 0.02 * h
+                ob.arfa = 0.035 + 0.01 * (h * 1.1).sin()
+                let k = suave(0.0, 1.0, h / (dur - 4.1))
+                c.olho = ob.pos.add(mix(v(31.0, 9.0, 19.0), v(19.0, 2.5, 33.0), k))
+                c.alvo = ob.pos.add(v(0.5, -2.2 + 0.6 * k, 0.0))
+                c.zoom = 0.86
+                ve = false
+                turma = false
+            }
+        },
+        _ => {
+            ob.cheio = 0.9
+            ob.giro = 1.0 + 26.0 * l
+            arco = 0.36 * 26.0 / QUADROS
+            ob.pos = v(-16.0 + 3.0 * l, 19.2 + 0.3 * l, -34.0)
+            ob.rumo = 0.1
+            ob.arfa = 0.04
+            turma = false
+            mg = pessoa(0, 1.5, 11.0, 0.1, 2, t)
+            let (d1, e1) = maos(2, t)
+            let (d2, e2) = maos(1, t)
+            let m = suave(1.1, 1.6, l)
+            mg.dir = mix(d1, d2, m)
+            mg.esq = mix(e1, e2, m)
+            let j: u32 = 1
+            for x in [-0.35f32, 3.1, -2.1, 4.8] {
+                let b = pessoa(j, x, if j < 3 { 9.6 } else { 8.9 }, 0.1 - (x - 1.5) * 0.06, if j == 1 || j == 4 { 6 } else { 1 }, t + j.to_f32() * 0.4)
+                b.pulo = 0.2 * suave(1.2, 1.8, l) * (l * 5.0 + j.to_f32() * 1.3).sin().abs()
+                gente.push(b)
+                j += 1
+            }
+            let k = suave(0.0, 1.0, u)
+            c.olho = mix(v(2.1, 1.25, 15.6), v(1.9, 1.35, 17.4), k)
+            c.alvo = mix(v(1.5, 1.6, 11.0), v(1.5, 2.1, 11.0), k)
+            c.zoom = 0.78
+            c.foco = comp(c.olho.sub(v(1.5, 1.2, 11.0)))
+            c.borra = 0.0022
+        },
+    }
+    if turma {
+        gente.push(martela(1, -5.6, 4.7, 2.5, t))
+        gente.push(martela(3, if s == 5 { 11.6 } else { 6.4 }, 4.5, 0.0 - 2.4, t))
+        gente.push(pessoa(2, 1.4, 5.3, 0.5, if s == 1 { 3 } else { 2 }, t))
+        let x = -9.0 + (t * 0.9 - ((t * 0.9) / 16.0).floor() * 16.0)
+        if s != 3 { gente.push(anda(4, x, 9.9, PI * 0.5, t)) }
+        gente.push(pessoa(5, -11.6, 5.6, 0.9, 6, t))
+    }
+    if n < tr.boca.len() { mg.boca = tr.boca[n]; mg.larga = tr.larga[n]; mg.testa = mg.testa + 0.5 * tr.boca[n]; mg.pulo = mg.pulo + 0.012 * tr.boca[n] }
+    if ve { gente.push(mg) }
+    let i: u64 = 0
+    while i < gente.len() { gente[i] = prepara(gente[i]); i += 1 }
+    let dir = unit(c.alvo.sub(c.olho))
+    let lado = unit(dir.cross(math.Vec3.Y))
+    Cena { obra: ob, gente, fios, letras: letras.clone(), hora: t, arco, olho: c.olho, dir, lado, cima: lado.cross(dir), zoom: c.zoom, foco: c.foco, borra: c.borra }
+}
+
+pub fn trilha_de_teste() -> Trilha fails { std.Malformed, std.Overflow } {
+    le_trilha("0 5668 13272 20148 27470 35518 42563 48705 59449 64933\n0 50 110\n30 60 90\n")?
+}
+test "a trilha traz os tempos e a boca" {
+    let tr = trilha_de_teste()?
+    assert tr.ini.len() == 10 && tr.boca.len() == 3
+    assert (tr.ini[1] - 5.668).abs() < 0.001 && (tr.boca[2] - 1.1).abs() < 0.001
+}
+test "o filme inteiro tem câmera acima do chão e mãos ao alcance" {
+    let tr = trilha_de_teste()?
+    let letras: Vec<u8> = Vec.new()
+    for i in 0..260u64 {
+        let c = cena(i * 6, tr, letras)
+        assert c.olho.y > 0.5
+        assert (comp(c.dir) - 1.0).abs() < 0.001
+        let j: u64 = 0
+        while j < c.gente.len() {
+            assert comp(c.gente[j].dir.sub(v(-0.235, 0.97, 0.0))) < 0.54
+            j += 1
+        }
+    }
+}
