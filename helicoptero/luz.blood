@@ -1,0 +1,325 @@
+namespace heli
+
+// Luz e cenário: céu de fim de tarde, serra, gramado, árvores, heliponto e reflexos.
+
+pub const SOL: math.Vec3 = math.Vec3 { x: 0.577, y: 0.462, z: 0.673 }
+pub const COR_SOL: math.Vec3 = math.Vec3 { x: 3.5, y: 2.55, z: 1.55 }
+
+pub fn sorte(x: f32, z: f32) -> f32 {
+    let a = ((x * 127.1 + z * 311.7).sin() * 43758.547).fract()
+    if a < 0.0 { a + 1.0 } else { a }
+}
+pub fn ruido(x: f32, z: f32) -> f32 {
+    let ix = x.floor()
+    let iz = z.floor()
+    let fx = x - ix
+    let fz = z - iz
+    let ux = fx * fx * (3.0 - 2.0 * fx)
+    let uz = fz * fz * (3.0 - 2.0 * fz)
+    mistura(
+        mistura(sorte(ix, iz), sorte(ix + 1.0, iz), ux),
+        mistura(sorte(ix, iz + 1.0), sorte(ix + 1.0, iz + 1.0), ux),
+        uz,
+    )
+}
+pub fn nuvem(x: f32, z: f32) -> f32 {
+    ruido(x, z) * 0.5 + ruido(x * 2.1 + 7.0, z * 2.1) * 0.27 + ruido(x * 4.3, z * 4.3 + 3.0) * 0.15 + ruido(x * 8.9, z * 8.9) * 0.08
+}
+
+pub fn ceu(d: math.Vec3, rico: bool) -> math.Vec3 {
+    let y = d.y.max(0.0)
+    let s = d.dot(SOL).max(0.0)
+    let c = mix(v(1.0, 0.62, 0.36), v(0.1, 0.27, 0.62), raiz(y).min(1.0) * 1.15)
+    let halo = s * s * s * s * s * s
+    c = c.add(v(0.55, 0.3, 0.1).scale(halo * 0.55))
+    if rico {
+        if y > 0.02 {
+            let k = 1.4 / (y + 0.08)
+            let n = suave(0.5, 0.78, nuvem(d.x * k + 3.0, d.z * k))
+            let claro = mix(v(0.95, 0.72, 0.6), v(1.35, 1.1, 0.85), halo)
+            c = mix(c, claro, n * suave(0.02, 0.2, y) * 0.8)
+        }
+        c = c.add(COR_SOL.scale(suave(0.9993, 0.9998, s) * 4.0))
+        // serra ao longe, em duas camadas
+        let a = d.z.atan2(d.x)
+        let (sa, ca) = a.sin_cos()
+        let longe = 0.035 + 0.06 * ruido(ca * 4.0 + 20.0, sa * 4.0) + 0.018 * ruido(ca * 17.0 + 40.0, sa * 17.0)
+        if d.y < longe { c = mix(v(0.5, 0.5, 0.62), v(0.84, 0.64, 0.52), suave(longe, 0.0, d.y)) }
+        let perto = 0.012 + 0.045 * ruido(ca * 7.0 + 60.0, sa * 7.0) + 0.012 * ruido(ca * 31.0 + 80.0, sa * 31.0)
+        if d.y < perto { c = mix(v(0.25, 0.33, 0.36), v(0.6, 0.53, 0.46), suave(perto, 0.0, d.y)) }
+    }
+    c
+}
+
+@derive(Copy)
+pub struct Arvore { pub t: f32, pub n: math.Vec3, pub tronco: bool }
+
+pub const CELULA: f32 = 13.0
+
+/// Entrada do raio numa esfera, ou -1.
+pub fn esfera(o: math.Vec3, d: math.Vec3, c: math.Vec3, r: f32) -> f32 {
+    let oc = o.sub(c)
+    let b = oc.dot(d)
+    let q = b * b - oc.dot(oc) + r * r
+    if q <= 0.0 { return -1.0 }
+    0.0 - b - q.sqrt()
+}
+
+/// Uma árvore: tronco e copa feita de seis bolas achatadas umas nas outras.
+pub fn uma_arvore(o: math.Vec3, d: math.Vec3, pe: math.Vec3, tam: f32, limite: f32) -> Arvore {
+    let fim = Arvore { t: -1.0, n: math.Vec3.Y, tronco: false }
+    if esfera(o, d, pe.add(v(0.0, tam * 1.35, 0.0)), tam * 1.75) == -1.0 { return fim }
+    let melhor = limite
+    for i in 0..6u64 {
+        let k = i.to_f32()
+        let g = sorte(pe.x + k, pe.z) * std.f32.TAU
+        let fora = if i == 0 { 0.0 } else { tam * 0.62 }
+        let c = pe.add(v(g.cos() * fora, tam * (1.75 - 0.16 * k), g.sin() * fora))
+        let raio = tam * (0.86 - 0.045 * k)
+        let t = esfera(o, d, c, raio)
+        if t > 0.02 && t < melhor {
+            melhor = t
+            fim = Arvore { t, n: o.add(d.scale(t)).sub(c).scale(1.0 / raio), tronco: false }
+        }
+    }
+    let ox = o.x - pe.x
+    let oz = o.z - pe.z
+    let a = (d.x * d.x + d.z * d.z).max(0.000001)
+    let b = ox * d.x + oz * d.z
+    let rt = tam * 0.13
+    let q = b * b - a * (ox * ox + oz * oz - rt * rt)
+    if q > 0.0 {
+        let t = (0.0 - b - q.sqrt()) / a
+        let y = o.y + d.y * t
+        if t > 0.02 && t < melhor && y > 0.0 && y < tam * 1.3 {
+            fim = Arvore { t, n: v((ox + d.x * t) / rt, 0.0, (oz + d.z * t) / rt), tronco: true }
+        }
+    }
+    fim
+}
+
+/// Anda de célula em célula do terreno e devolve a primeira copa que o raio acerta.
+pub fn arvores(o: math.Vec3, d: math.Vec3, limite: f32, passos: u64) -> Arvore {
+    let nada = Arvore { t: -1.0, n: math.Vec3.Y, tronco: false }
+    let t: f32 = 0.0
+    if o.y > 7.0 {
+        if d.y >= 0.0 { return nada }
+        t = (7.0 - o.y) / d.y
+    }
+    for _ in 0..passos {
+        if t > limite { return nada }
+        let px = o.x + d.x * t
+        let pz = o.z + d.z * t
+        if d.y > 0.0 && o.y + d.y * t > 7.0 { return nada }
+        let cx = (px / CELULA).floor()
+        let cz = (pz / CELULA).floor()
+        let h = sorte(cx, cz)
+        let mx = (cx + 0.5) * CELULA
+        let mz = (cz + 0.5) * CELULA
+        if h > 0.45 && mx * mx + mz * mz > 1500.0 {
+            let tam = 1.3 + sorte(cx + 9.0, cz) * 1.3
+            let pe = v(mx + (sorte(cx, cz + 5.0) - 0.5) * 5.0, 0.0, mz + (sorte(cx + 3.0, cz) - 0.5) * 5.0)
+            let a = uma_arvore(o, d, pe, tam, limite)
+            if a.t > 0.0 { return a }
+        }
+        let bx = if d.x > 0.0 { (cx + 1.0) * CELULA } else { cx * CELULA }
+        let bz = if d.z > 0.0 { (cz + 1.0) * CELULA } else { cz * CELULA }
+        let tx = if d.x.abs() > 0.00001 { (bx - o.x) / d.x } else { 1000000.0 }
+        let tz = if d.z.abs() > 0.00001 { (bz - o.z) / d.z } else { 1000000.0 }
+        t = tx.min(tz).max(t) + 0.01
+    }
+    nada
+}
+
+/// Quanto o raio fica dentro da esfera que envolve o helicóptero: (entra, sai).
+pub fn envolve(o: math.Vec3, d: math.Vec3, r: f32) -> (f32, f32) {
+    let b = o.dot(d)
+    let q = b * b - o.dot(o) + r * r
+    if q <= 0.0 { return (1.0, -1.0) }
+    let s = q.sqrt()
+    ((0.0 - b - s).max(0.0), s - b)
+}
+
+/// Sombra do helicóptero, com borda macia, e a sombra leve das hélices girando.
+pub fn sombra(h: Pose, p: math.Vec3) -> f32 {
+    let o = local(h, p)
+    let d = dir_local(h, SOL)
+    let luz: f32 = 1.0
+    for cubo in [CUBO_F, CUBO_T] {
+        let t = (cubo.y - o.y) / d.y
+        if t > 0.05 {
+            let x = o.x + d.x * t - cubo.x
+            let z = o.z + d.z * t - cubo.z
+            let g = if cubo.x > 0.0 { h.giro } else { 0.5 - h.giro }
+            luz = luz * (1.0 - 0.75 * cobre(x, z, g, h.arco, 0.05 + t * 0.012))
+        }
+    }
+    let (a, b) = envolve(o.sub(v(-0.4, 0.8, 0.0)), d, 5.4)
+    if b <= 0.0 { return luz }
+    let t = a.max(0.05)
+    let m: f32 = 1.0
+    for _ in 0..40u64 {
+        let q = dist(o.add(d.scale(t)))
+        m = m.min(14.0 * q / (t + 1.0) + 0.02)
+        if m < 0.03 || t > b { break }
+        t = t + q.max(0.06)
+    }
+    luz * grampo(m, 0.0, 1.0)
+}
+pub fn sol_livre(h: Pose, p: math.Vec3, passos: u64) -> f32 {
+    let a = if arvores(p, SOL, 40.0, passos).t > 0.0 { 0.12 } else { 1.0 }
+    a * sombra(h, p)
+}
+
+pub fn neblina(c: math.Vec3, d: math.Vec3, t: f32) -> math.Vec3 {
+    let f = 1.0 - (0.0 - t * 0.0026).exp()
+    mix(c, v(0.74, 0.54, 0.42).add(v(0.3, 0.16, 0.04).scale(d.dot(SOL).max(0.0))), f)
+}
+
+pub fn chao(h: Pose, p: math.Vec3, t: f32) -> math.Vec3 {
+    let r = raiz(p.x * p.x + p.z * p.z)
+    let n = ruido(p.x * 0.9, p.z * 0.9)
+    let fino = if t < 60.0 { ruido(p.x * 9.0, p.z * 9.0) } else { 0.5 }
+    let campo = ruido(p.x * 0.035, p.z * 0.035)
+    let c = mix(v(0.1, 0.17, 0.045), v(0.25, 0.27, 0.07), campo * 0.75 + n * 0.25).scale(0.75 + fino * 0.5)
+    // faixas de corte do gramado
+    c = c.scale(if (p.x / 7.0).floor().rem_euclid(2.0) < 1.0 { 1.1 } else { 0.94 })
+    let estrada = (p.z + 30.0 + 7.0 * (p.x * 0.03).sin()).abs()
+    if estrada < 3.2 {
+        let listra = estrada < 0.14 && (p.x / 4.0).fract().abs() < 0.5
+        c = if listra { v(0.7, 0.62, 0.4) } else { v(0.13, 0.125, 0.13).scale(0.85 + fino * 0.3) }
+    }
+    if r < 10.0 {
+        c = v(0.3, 0.29, 0.28).scale(0.8 + n * 0.16 + fino * 0.2)
+        let ax = p.x.abs()
+        let az = p.z.abs()
+        let letra = ax < 2.5 && az > 1.3 && az < 2.1 || ax < 0.4 && az < 1.5
+        if letra || r > 7.6 && r < 8.2 { c = v(0.82, 0.8, 0.74).scale(0.86 + fino * 0.16) }
+        if r > 9.5 { c = v(0.75, 0.5, 0.06).scale(0.85 + fino * 0.2) }
+    }
+    let luz = sol_livre(h, p.add(v(0.0, 0.02, 0.0)), 4)
+    c.mul(COR_SOL.scale(SOL.y * luz).add(v(0.22, 0.29, 0.42)))
+}
+
+pub fn folha(h: Pose, a: Arvore, p: math.Vec3) -> math.Vec3 {
+    let k = ruido(p.x * 2.6 + p.y * 2.0, p.z * 2.6 - p.y * 2.3) * 0.6 + ruido(p.x * 7.0 - p.y * 5.0, p.z * 7.0 + p.y * 6.0) * 0.4
+    let n = if a.tronco { a.n } else { unit(a.n.add(v(k - 0.5, k * 0.5, 0.5 - k).scale(0.9))) }
+    let c = if a.tronco { v(0.12, 0.075, 0.045) } else { mix(v(0.035, 0.085, 0.02), v(0.16, 0.21, 0.045), k * (0.55 + a.n.y * 0.45)) }
+    let s = n.dot(SOL).max(0.0) * sombra(h, p)
+    c.mul(COR_SOL.scale(s).add(v(0.18, 0.24, 0.33).scale(0.65 + n.y * 0.35)))
+}
+
+pub fn normal(p: math.Vec3) -> math.Vec3 {
+    let e: f32 = 0.004
+    let a = dist(v(p.x + e, p.y - e, p.z - e))
+    let b = dist(v(p.x - e, p.y - e, p.z + e))
+    let c = dist(v(p.x - e, p.y + e, p.z - e))
+    let d = dist(v(p.x + e, p.y + e, p.z + e))
+    unit(v(a - b - c + d, c + d - a - b, b + d - a - c))
+}
+
+pub fn lataria(h: Pose, o: math.Vec3, p: math.Vec3, dl: math.Vec3, dw: math.Vec3) -> math.Vec3 {
+    let nl = normal(p)
+    let n = mundo(h, nl)
+    let m = peca(p)
+    let (cor, brilho, polido): (math.Vec3, f32, f32) = match m {
+        .Pintura => (v(0.66, 0.018, 0.022), 0.05, 90.0),
+        .Faixa => (v(0.85, 0.8, 0.72), 0.05, 90.0),
+        .Vidro => (v(0.012, 0.018, 0.025), 0.1, 400.0),
+        .Metal => (v(0.24, 0.25, 0.27), 0.22, 60.0),
+        .Borracha => (v(0.022, 0.022, 0.025), 0.02, 12.0),
+        .Escuro => (v(0.035, 0.033, 0.035), 0.05, 20.0),
+    }
+    let tinta = cor
+    if m is .Pintura {
+        // emendas da chapa
+        let g = (p.x / 1.05 + 0.25).fract().abs()
+        if g < 0.014 && p.y < 0.9 { tinta = tinta.scale(0.45) }
+    }
+    let pw = o
+    let luz = n.dot(SOL).max(0.0) * sombra(h, pw.add(n.scale(0.03)))
+    let oc = grampo((dist(p.add(nl.scale(0.25))) / 0.25 + dist(p.add(nl.scale(0.7))) / 0.7) * 0.5, 0.15, 1.0)
+    let amb = mix(v(0.3, 0.27, 0.16), v(0.42, 0.5, 0.68), n.y * 0.5 + 0.5).scale(oc)
+    let c = tinta.mul(COR_SOL.scale(luz).add(amb))
+    let ref = dw.sub(n.scale(2.0 * dw.dot(n)))
+    let cf = 1.0 - (0.0 - dw.dot(n)).max(0.0)
+    let fres = brilho + (1.0 - brilho) * cf * cf * cf * cf * cf * 0.75
+    let amb2 = if ref.y > 0.0 { ceu(ref, false) } else { mix(v(0.5, 0.4, 0.28), v(0.14, 0.16, 0.07), (0.0 - ref.y * 3.0).min(1.0)) }
+    if m is .Borracha { return c }
+    c = mix(c, amb2, fres * oc)
+    c.add(COR_SOL.scale(ref.dot(SOL).max(0.0).pow(polido) * luz * (0.5 + brilho * 5.0)))
+}
+
+/// A cor vista por um raio. `px` é a largura angular de um ponto da imagem.
+pub fn olha(h: Pose, o: math.Vec3, d: math.Vec3, px: f32) -> math.Vec3 {
+    let lim: f32 = 900.0
+    let c = math.Vec3.ZERO
+    let ol = local(h, o)
+    let dl = dir_local(h, d)
+    let bate: f32 = -1.0
+    let (a, b) = envolve(ol.sub(v(-0.4, 0.8, 0.0)), dl, 5.4)
+    if b > 0.0 {
+        let t = a
+        for _ in 0..90u64 {
+            let q = dist(ol.add(dl.scale(t)))
+            if q < 0.0006 * t { bate = t; break }
+            t = t + q * 0.95
+            if t > b { break }
+        }
+    }
+    let solo = if d.y < -0.0001 { (0.0 - o.y) / d.y } else { lim }
+    let perto = solo.min(lim)
+    if bate > 0.0 && bate < perto {
+        let pl = ol.add(dl.scale(bate))
+        c = lataria(h, o.add(d.scale(bate)), pl, dl, d)
+        perto = bate
+    } else {
+        let ar = arvores(o, d, perto.min(480.0), 60)
+        if ar.t > 0.0 {
+            perto = ar.t
+            c = neblina(folha(h, ar, o.add(d.scale(ar.t))), d, ar.t)
+        } else if solo < lim {
+            c = neblina(chao(h, o.add(d.scale(solo)), solo), d, solo)
+        } else {
+            c = ceu(d, true)
+        }
+    }
+    // hélices por cima, da mais distante para a mais próxima
+    let tf = (CUBO_F.y - ol.y) / dl.y
+    let tt = (CUBO_T.y - ol.y) / dl.y
+    let ordem = if tf > tt { [CUBO_F, CUBO_T] } else { [CUBO_T, CUBO_F] }
+    for cubo in ordem {
+        let t = (cubo.y - ol.y) / dl.y
+        if t > 0.0 && t < perto {
+            let x = ol.x + dl.x * t - cubo.x
+            let z = ol.z + dl.z * t - cubo.z
+            let g = if cubo.x > 0.0 { h.giro } else { 0.5 - h.giro }
+            let k = cobre(x, z, g, h.arco, px * t / dl.y.abs().max(0.12))
+            if k > 0.0 {
+                let r = raiz(x * x + z * z)
+                let tinta = if r > 4.25 { v(0.6, 0.36, 0.04) } else { v(0.05, 0.05, 0.06) }
+                let claro = if dl.y < 0.0 { COR_SOL.scale(0.42).add(v(0.3, 0.35, 0.45)) } else { v(0.36, 0.32, 0.26) }
+                c = mix(c, tinta.mul(claro).add(v(0.02, 0.02, 0.02)), k)
+            }
+        }
+    }
+    c
+}
+
+/// Curva de filme (ACES) e gama.
+pub fn revela(x: f32) -> f32 {
+    let a = x * 0.72
+    let y = grampo(a * (2.51 * a + 0.03) / (a * (2.43 * a + 0.59) + 0.14), 0.0, 1.0)
+    y.pow(0.45454545)
+}
+
+test "o céu fica azul no alto e quente no horizonte" {
+    let alto = ceu(math.Vec3.Y, false)
+    let baixo = ceu(v(-1.0, 0.0, 0.0), false)
+    assert alto.z > alto.x
+    assert baixo.x > baixo.z
+}
+test "a revelação fica entre preto e branco" {
+    assert revela(0.0) < 0.01
+    assert revela(50.0) <= 1.0
+}

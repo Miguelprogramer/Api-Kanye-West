@@ -1,0 +1,69 @@
+namespace heli
+
+// Uso: heli <largura> <altura> <primeiro quadro> <quantos>
+// Escreve os quadros em RGB cru na saída; o ffmpeg transforma em vídeo.
+
+pub fn raio(c: Camera, x: f32, y: f32, w: f32, a: f32) -> math.Vec3 {
+    let k: f32 = 0.95 / a
+    let u = (x - w * 0.5) * k
+    let q = (a * 0.5 - y) * k
+    unit(c.dir.add(c.lado.scale(u)).add(c.cima.scale(q)))
+}
+
+/// Uma linha do quadro, com quatro raios por ponto para alisar as bordas.
+pub fn linha(h: Pose, c: Camera, y: u64, w: u64, a: u64) -> Vec<u8> {
+    let fw = w.to_f32()
+    let fa = a.to_f32()
+    let fy = y.to_f32()
+    let px = 0.95 / fa
+    let pontos: [(f32, f32); 4] = [(0.125, 0.375), (0.875, 0.625), (0.375, 0.875), (0.625, 0.125)]
+    let saida: Vec<u8> = Vec.with_capacity(w * 3)
+    for x in 0..w {
+        let cor = math.Vec3.ZERO
+        for (ox, oy) in pontos {
+            cor = cor.add(olha(h, c.olho, raio(c, x.to_f32() + ox, fy + oy, fw, fa), px))
+        }
+        cor = cor.scale(0.25)
+        let dx = (x.to_f32() + 0.5) / fw - 0.5
+        let dy = (fy + 0.5) / fa - 0.5
+        let canto = 1.0 - (dx * dx + dy * dy) * 0.55
+        saida.push((revela(cor.x * canto) * 255.0 + 0.5).to_u8())
+        saida.push((revela(cor.y * canto) * 255.0 + 0.5).to_u8())
+        saida.push((revela(cor.z * canto) * 255.0 + 0.5).to_u8())
+    }
+    saida
+}
+
+pub fn quadro(n: u64, w: u64, a: u64) -> Vec<Vec<u8>> needs { std.tasks.Tasks } {
+    let t = n.to_f32() / QUADROS
+    let h = pose(t)
+    let c = camera(t)
+    let linhas: Vec<u64> = Vec.with_capacity(a)
+    for y in 0..a { linhas.push(y) }
+    std.tasks.par_map_dynamic(linhas, 8, { y => linha(h, c, y, w, a) })
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    if args.len() < 4 {
+        std.sys.Stdio.eprintln("uso: heli <largura> <altura> <primeiro> <quantos>")
+        return
+    }
+    let w = std.num.parse_u64(args[0])?
+    let a = std.num.parse_u64(args[1])?
+    let ini = std.num.parse_u64(args[2])?
+    let n = std.num.parse_u64(args[3])?
+    provide { std.tasks.PoolTasks } {
+        for i in ini..ini + n {
+            for l in quadro(i, w, a) { std.sys.Stdio.write_out(l)? }
+        }
+    }
+}
+
+test "um quadro tem o tamanho certo" {
+    provide { std.tasks.PoolTasks } {
+        let q = quadro(0, 16, 9)
+        assert q.len() == 9
+        assert q[0].len() == 48
+    }
+}

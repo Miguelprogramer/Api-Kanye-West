@@ -1,0 +1,156 @@
+namespace heli
+
+// Formas do helicóptero: funções de distância, em metros. +X é a frente, +Y é para cima.
+
+pub fn v(x: f32, y: f32, z: f32) -> math.Vec3 { math.Vec3 { x, y, z } }
+pub fn grampo(x: f32, a: f32, b: f32) -> f32 { x.max(a).min(b) }
+pub fn mistura(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+pub fn mix(a: math.Vec3, b: math.Vec3, t: f32) -> math.Vec3 { v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t) }
+pub fn suave(a: f32, b: f32, x: f32) -> f32 {
+    let t = grampo((x - a) / (b - a), 0.0, 1.0)
+    t * t * (3.0 - 2.0 * t)
+}
+pub fn raiz(x: f32) -> f32 { x.max(0.0).sqrt() }
+pub fn comp(a: math.Vec3) -> f32 { a.dot(a).sqrt() }
+pub fn unit(a: math.Vec3) -> math.Vec3 { a.scale(1.0 / comp(a).max(0.000001)) }
+
+/// União suave: funde duas formas como se fossem chapa contínua.
+pub fn une(a: f32, b: f32, k: f32) -> f32 {
+    let h = (k - (a - b).abs()).max(0.0) / k
+    a.min(b) - h * h * k * 0.25
+}
+pub fn caixa(p: math.Vec3, meio: math.Vec3, r: f32) -> f32 {
+    let qx = p.x.abs() - meio.x + r
+    let qy = p.y.abs() - meio.y + r
+    let qz = p.z.abs() - meio.z + r
+    let fora = comp(v(qx.max(0.0), qy.max(0.0), qz.max(0.0)))
+    fora + qx.max(qy).max(qz).min(0.0) - r
+}
+pub fn elipse(p: math.Vec3, r: math.Vec3) -> f32 {
+    let k0 = comp(v(p.x / r.x, p.y / r.y, p.z / r.z))
+    let k1 = comp(v(p.x / (r.x * r.x), p.y / (r.y * r.y), p.z / (r.z * r.z)))
+    k0 * (k0 - 1.0) / k1.max(0.0001)
+}
+pub fn tubo(p: math.Vec3, a: math.Vec3, b: math.Vec3, r: f32) -> f32 {
+    let pa = p.sub(a)
+    let ba = b.sub(a)
+    let h = grampo(pa.dot(ba) / ba.dot(ba), 0.0, 1.0)
+    comp(pa.sub(ba.scale(h))) - r
+}
+/// Cilindro com o eixo em Z (rodas).
+pub fn roda(p: math.Vec3, r: f32, meia: f32) -> f32 {
+    let dx = raiz(p.x * p.x + p.y * p.y) - r
+    let dz = p.z.abs() - meia
+    dx.max(dz).min(0.0) + raiz(dx.max(0.0) * dx.max(0.0) + dz.max(0.0) * dz.max(0.0)) - 0.05
+}
+
+pub const CUBO_F: math.Vec3 = math.Vec3 { x: 3.0, y: 2.5, z: 0.0 }
+pub const CUBO_T: math.Vec3 = math.Vec3 { x: 0.0 - 3.5, y: 3.45, z: 0.0 }
+pub const RAIO_PA: f32 = 4.7
+pub const ALTURA_RODA: f32 = 1.72
+
+pub fn casco(p: math.Vec3) -> f32 {
+    let corpo = caixa(p.sub(v(-0.3, 0.0, 0.0)), v(3.9, 0.95, 1.0), 0.55)
+    let nariz = elipse(p.sub(v(3.35, -0.16, 0.0)), v(1.75, 0.8, 0.96))
+    let d = une(corpo, nariz, 0.35)
+    // rampa de carga: a barriga sobe na traseira
+    let rampa = 0.0 - p.y * 0.9 - p.x * 0.436 - 1.89
+    let e = 0.0 - une(0.0 - d, 0.0 - rampa, 0.25)
+    let pf = caixa(v(p.x - 2.9 - (p.y - 1.3) * 0.12, p.y - 1.3, p.z), v(0.95, 0.72, 0.4), 0.3)
+    let pt = caixa(v(p.x + 3.35 + (p.y - 1.7) * 0.16, p.y - 1.7, p.z), v(0.95, 1.3, 0.36), 0.3)
+    une(une(e, pf, 0.45), pt, 0.4)
+}
+pub fn sponson(p: math.Vec3) -> f32 {
+    caixa(v(p.x + 0.3, p.y + 0.66, p.z.abs() - 1.05), v(2.5, 0.32, 0.34), 0.24)
+}
+pub fn motor(p: math.Vec3) -> f32 {
+    let q = v(p.x, p.y, p.z.abs())
+    tubo(q, v(-4.0, 1.28, 0.84), v(-2.6, 1.28, 0.84), 0.4)
+}
+pub fn bocal(p: math.Vec3) -> f32 {
+    let q = v(p.x, p.y, p.z.abs())
+    tubo(q, v(-4.62, 1.28, 0.9), v(-4.2, 1.28, 0.86), 0.27)
+}
+pub fn pneus(p: math.Vec3) -> f32 {
+    let z = p.z.abs() - 1.05
+    roda(v(p.x - 2.0, p.y + 1.36, z), 0.31, 0.1).min(roda(v(p.x + 2.3, p.y + 1.36, z), 0.31, 0.1))
+}
+pub fn mecanica(p: math.Vec3) -> f32 {
+    let mf = tubo(p, v(3.0, 1.8, 0.0), v(3.0, 2.56, 0.0), 0.13)
+    let mt = tubo(p, v(-3.5, 2.8, 0.0), v(-3.5, 3.5, 0.0), 0.13)
+    let cf = elipse(p.sub(CUBO_F), v(0.42, 0.16, 0.42))
+    let ct = elipse(p.sub(CUBO_T), v(0.42, 0.16, 0.42))
+    let z = p.z.abs()
+    let pf = tubo(v(p.x, p.y, z), v(2.0, -0.7, 0.85), v(2.0, -1.36, 0.98), 0.08)
+    let pt = tubo(v(p.x, p.y, z), v(-2.3, -0.6, 0.9), v(-2.3, -1.36, 0.98), 0.08)
+    mf.min(mt).min(cf).min(ct).min(pf).min(pt)
+}
+pub fn dist(p: math.Vec3) -> f32 {
+    casco(p).min(sponson(p)).min(motor(p)).min(bocal(p)).min(pneus(p)).min(mecanica(p))
+}
+
+@derive(Eq, Copy)
+pub enum Peca { Pintura, Faixa, Vidro, Metal, Borracha, Escuro }
+
+/// De que é feito o ponto da superfície.
+pub fn peca(p: math.Vec3) -> Peca {
+    let d = dist(p) + 0.004
+    if pneus(p) <= d {
+        let z = p.z.abs() - 1.05
+        let r = comp(v((p.x - 2.0).abs().min((p.x + 2.3).abs()), p.y + 1.36, 0.0))
+        return if r < 0.17 && z > 0.05 { .Metal } else { .Borracha }
+    }
+    if mecanica(p) <= d { return .Metal }
+    if bocal(p) <= d { return .Escuro }
+    if motor(p) <= d { return if p.x > -2.45 { .Escuro } else { .Pintura } }
+    if sponson(p) <= d { return .Faixa }
+    // para-brisa, com colunas entre os vidros
+    let az = p.z.abs()
+    if p.x > 3.3 && p.y > 0.02 && p.y < 0.66 && p.y < 0.95 - (p.x - 3.3) * 0.25 {
+        return if az < 0.05 || (p.x - 3.95).abs() < 0.05 && az > 0.5 { .Pintura } else { .Vidro }
+    }
+    if p.x > 4.2 && p.y < -0.2 && p.y > -0.5 && az > 0.12 && az < 0.6 { return .Vidro }
+    // janelas redondas
+    if p.x > -2.4 && p.x < 2.5 && az > 0.8 {
+        let k = (p.x + 2.1) / 1.05
+        let cx = (k - k.round()) * 1.05
+        let r = raiz(cx * cx + (p.y - 0.3) * (p.y - 0.3))
+        if r < 0.2 { return .Vidro }
+        if r < 0.25 { return .Metal }
+    }
+    if p.y > -0.24 && p.y < -0.08 && p.y < 1.0 && az > 0.5 { return .Faixa }
+    if p.y > 2.35 && p.y < 2.6 && p.x < -2.0 { return .Faixa }
+    .Pintura
+}
+
+/// Quanto da luz uma hélice de três pás barra no ponto (x, z) do disco, já borrada
+/// pelo giro durante a exposição do quadro. Conta exata, sem repetir amostras.
+pub fn cobre(x: f32, z: f32, giro: f32, arco: f32, folga: f32) -> f32 {
+    let r = raiz(x * x + z * z)
+    if r < 0.25 || r > RAIO_PA { return 0.0 }
+    let meia = (0.24 / r).min(0.6)
+    let s = arco + (folga / r).max(0.002)
+    let passo = std.f32.TAU / 3.0
+    let a = (z.atan2(x) - giro) / passo
+    let d = (a - a.round()) * passo
+    let dentro = meia.min(d + s * 0.5) - (0.0 - meia).max(d - s * 0.5)
+    grampo(dentro / s, 0.0, 1.0) * grampo((RAIO_PA - r) / folga.max(0.01), 0.0, 1.0)
+}
+
+test "a distância é negativa dentro e positiva fora" {
+    assert dist(v(0.0, 0.0, 0.0)) < 0.0
+    assert dist(v(0.0, 9.0, 0.0)) > 5.0
+}
+test "os pneus tocam o chão" {
+    assert dist(v(2.0, 0.0 - ALTURA_RODA, 1.05)).abs() < 0.02
+}
+test "a pá cobre onde está e deixa livre o meio do vão" {
+    assert cobre(3.0, 0.0, 0.0, 0.0, 0.01) > 0.99
+    assert cobre(-3.0, 0.0, 0.0, 0.0, 0.01) < 0.01
+}
+test "girando rápido, a média da hélice é a mesma em todo ângulo" {
+    let volta = std.f32.TAU / 3.0
+    let a = cobre(3.0, 0.0, 0.3, volta, 0.001)
+    let b = cobre(0.0, 3.0, 1.1, volta, 0.001)
+    assert (a - b).abs() < 0.01
+}

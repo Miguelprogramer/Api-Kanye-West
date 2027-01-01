@@ -1,0 +1,6 @@
+Package {
+    name: "heli"
+    version: "0.1.0"
+    entry: "heli.main"
+    deps: [Dep { name: "math", source: .Blood }]
+}

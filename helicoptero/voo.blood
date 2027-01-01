@@ -1,0 +1,97 @@
+namespace heli
+
+// Voo: o que o piloto faz em cada instante. Tudo depende só do tempo.
+
+@derive(Copy)
+pub struct Pose {
+    pub pos: math.Vec3
+    pub fx: math.Vec3 // frente
+    pub fy: math.Vec3 // cima
+    pub fz: math.Vec3 // direita
+    pub giro: f32
+    pub arco: f32
+    pub vel: f32
+}
+
+pub const GIRO_MAX: f32 = 23.0
+pub const PARTIDA: f32 = 2.6
+pub const QUADROS: f32 = 30.0
+
+/// Ângulo das hélices: aceleram do repouso e depois giram constantes.
+pub fn angulo(t: f32) -> f32 {
+    let u = grampo(t / PARTIDA, 0.0, 1.0)
+    let sobe = GIRO_MAX * PARTIDA * (u * u * u - u * u * u * u * 0.5)
+    sobe + GIRO_MAX * (t - PARTIDA).max(0.0)
+}
+
+pub fn pose(t: f32) -> Pose {
+    let passo: f32 = 1.0 / 120.0
+    let x: f32 = 0.0
+    let z: f32 = 0.0
+    let rumo: f32 = 0.0
+    let s: f32 = 0.0
+    while s < t {
+        let vel = 15.0 * suave(4.4, 7.4, s)
+        rumo = rumo + 0.42 * suave(5.4, 7.0, s) * passo
+        x = x + rumo.cos() * vel * passo
+        z = z + rumo.sin() * vel * passo
+        s = s + passo
+    }
+    let vel = 15.0 * suave(4.4, 7.4, t)
+    let puxa = (suave(4.4, 7.4, t + 0.1) - suave(4.4, 7.4, t - 0.1)) * 75.0
+    let ar = suave(2.6, 3.6, t)
+    let y = ALTURA_RODA + 7.5 * suave(2.6, 5.4, t) + 2.5 * suave(5.0, 9.0, t) + ar * 0.1 * (t * 1.9).sin()
+    let arfa = 0.0 - puxa * 0.035 - vel * 0.004 + ar * 0.014 * (t * 2.3).sin()
+    let rola = suave(5.2, 6.9, t) * 0.5 + ar * 0.025 * (t * 1.7 + 1.0).sin()
+    let (sr, cr) = rumo.sin_cos()
+    let (sa, ca) = arfa.sin_cos()
+    let (sl, cl) = rola.sin_cos()
+    let fx = v(cr * ca, sa, sr * ca)
+    let lado = v(0.0 - sr, 0.0, cr)
+    let topo = lado.cross(fx)
+    // curva para a direita: a direita desce
+    let fz = lado.scale(cl).sub(topo.scale(sl))
+    let fy = topo.scale(cl).add(lado.scale(sl))
+    let arco = (angulo(t + 0.36 / QUADROS) - angulo(t)).max(0.0)
+    Pose { pos: v(x, y, z), fx, fy, fz, giro: angulo(t), arco, vel }
+}
+
+pub fn local(h: Pose, p: math.Vec3) -> math.Vec3 {
+    let d = p.sub(h.pos)
+    v(d.dot(h.fx), d.dot(h.fy), d.dot(h.fz))
+}
+pub fn dir_local(h: Pose, d: math.Vec3) -> math.Vec3 { v(d.dot(h.fx), d.dot(h.fy), d.dot(h.fz)) }
+pub fn mundo(h: Pose, d: math.Vec3) -> math.Vec3 { h.fx.scale(d.x).add(h.fy.scale(d.y)).add(h.fz.scale(d.z)) }
+
+@derive(Copy)
+pub struct Camera { pub olho: math.Vec3, pub dir: math.Vec3, pub lado: math.Vec3, pub cima: math.Vec3 }
+
+pub fn camera(t: f32) -> Camera {
+    // segue com um pequeno atraso, como um operador de verdade
+    let h = pose(t)
+    let alvo = pose((t - 0.18).max(0.0)).pos.add(v(0.0, 0.7, 0.0))
+    let a = 0.62 + t * 0.055
+    let r = mistura(mistura(14.0, 17.5, suave(2.0, 5.0, t)), 16.0, suave(6.5, 9.5, t))
+    let alt = mistura(1.9, 0.4, suave(3.0, 5.2, t)) + 3.4 * suave(5.8, 9.0, t)
+    let base = mistura(0.0, h.pos.y - ALTURA_RODA, suave(3.4, 6.0, t) * 0.92)
+    let olho = v(alvo.x + a.cos() * r, base + alt, alvo.z + a.sin() * r)
+    let dir = unit(alvo.sub(olho))
+    let lado = unit(dir.cross(math.Vec3.Y))
+    Camera { olho, dir, lado, cima: lado.cross(dir) }
+}
+
+test "fica no chão até a hélice pegar giro" {
+    assert (pose(1.0).pos.y - ALTURA_RODA).abs() < 0.001
+    assert pose(6.0).pos.y > 7.0
+}
+test "os eixos continuam retos em plena curva" {
+    let h = pose(8.0)
+    assert h.fx.dot(h.fy).abs() < 0.001 && h.fy.dot(h.fz).abs() < 0.001
+    assert (comp(h.fy) - 1.0).abs() < 0.001
+}
+test "o ângulo da hélice nunca volta" {
+    for i in 0..100u64 {
+        let t = i.to_f32() * 0.1
+        assert angulo(t + 0.1) > angulo(t)
+    }
+}
